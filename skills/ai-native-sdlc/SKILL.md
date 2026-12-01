@@ -1,6 +1,6 @@
 ---
 name: ai-native-sdlc
-description: Plantillas y reglas de la cadena de artefactos del AI-Native SDLC (intent.md → spec.md → plan.md en intent/). Usar al escribir, actualizar o enmendar intent.md, spec.md o plan.md; cuando el usuario describe algo nuevo para construir (proyecto o feature grande); o cuando un pedido podría apartarse de la intención original del proyecto.
+description: Plantillas y reglas de la cadena de artefactos del AI-Native SDLC (intent.md → spec.md → plan.md en intent/). Usar al escribir, actualizar o enmendar intent.md, spec.md o plan.md; cuando el usuario describe algo nuevo para construir (proyecto o feature grande); o cuando un pedido podría apartarse de la intención original del proyecto; o al cerrar, revisar contra el intent, archivar o reabrir una feature.
 ---
 
 # AI-Native SDLC: cadena de artefactos
@@ -144,8 +144,9 @@ slug y decilo.
 - Solo el usuario confirma que una feature está terminada: los tests en verde y
   `Estado: aceptado` no alcanzan. Sin su OK, preguntá si quiere archivarla recién después de
   la revisión de cierre y no muevas nada.
-- Antes de archivar, si `plan.md` no refleja lo construido, actualizalo en el mismo commit.
-  Mové la carpeta entera a `intent/archivo/<slug>/`, incluidos intent, spec, plan y anexos,
+- Si al terminar la implementación `plan.md` no refleja lo construido, actualizalo antes de la
+  revisión de cierre (o, si archivás sin revisión, en el mismo commit del archivo). Mové la
+  carpeta entera a `intent/archivo/<slug>/`, incluidos intent, spec, plan, `avance.md` y anexos,
   sin borrar nada. El `intent/intent.md` raíz nunca se archiva; borrar requiere otro OK.
 - Si un pedido toca una feature archivada, leé `intent/archivo/<slug>/` para contrastarlo.
   Si hay que modificarla, proponé reabrirla y devolvela a `intent/<slug>/` solo con OK del usuario.
@@ -154,17 +155,22 @@ slug y decilo.
 
 ### Revisión de cierre
 
-- **Cuándo:** al terminar de implementar un intent (feature o raíz), antes de avisar que
-  terminaste. Si el usuario confirma que terminó y pide archivar, archivá sin revisión.
-- **Quién:** agente en contexto nuevo solo con intent y repo (sin spec, plan ni conversación);
-  si no podés lanzarlo, hacela vos y decilo.
-- **Qué revisa:** intent, spec y plan en `Estado: aceptado`, todo el plan hecho y nada sin
-  commitear; observando lo construido (no solo tests), cada Resultado esperado, Restricción y
-  `## Cambios`, que no haya entrado Fuera de alcance y sin preguntas abiertas; y el flujo de punta
-  a punta ejercitándolo.
-- **Formato:** texto sin REQ ni test propio, guardado y commiteado en `intent/<slug>/avance.md`
-  (`intent/avance.md` en raíz), una línea por punto:
-  `sección · "cita" → cumple | no cumple | no verificable · evidencia`
-- **Después:** si todo cumple, avisá que terminaste, mostrá la revisión y (en features) preguntá
-  si archivás. Si algo no cumple o no es verificable, mostralo, proponé arreglo o enmienda y
-  preguntá por el archivo recién al resolverlo o si el usuario lo acepta.
+- **Cuándo:** al terminar de implementar un intent (feature o raíz) y commitear lo construido,
+  antes de avisar que terminaste. Solo si el usuario confirma explícitamente que una feature ya
+  implementada está terminada y pide archivarla, como único pedido, archivá sin revisión.
+- **Quién:** un agente en contexto nuevo al que le pasás solo el intent y el repo, sin spec, plan
+  ni conversación en el prompt; si no podés lanzarlo, hacela vos y decilo.
+- **Qué revisa:** primero, contra el intent y observando lo construido (no solo tests), cada
+  punto del Resultado esperado, cada Restricción, cada enmienda de `## Cambios` si hay, que no
+  haya entrado nada de Fuera de alcance y que no queden preguntas abiertas; y ejercita el flujo
+  de punta a punta (comando, script o caso de uso) comparando lo que pasa con lo esperado. Al
+  final, que intent, spec y plan estén en `Estado: aceptado`, el plan hecho y nada sin commitear.
+- **Formato:** texto sin REQ ni test propio, una línea por punto, incluidos finalización y flujo:
+  `sección · "cita" → cumple | no cumple | no verificable · evidencia`. La evidencia es concreta
+  (archivo:línea, o comando y salida observada); lo que no se pudo comprobar en lo construido va
+  `no verificable`, nunca `cumple`. Vos guardás el resultado en `intent/<slug>/avance.md`
+  (`intent/avance.md` en el raíz), debajo de lo anterior, y lo commiteás.
+- **Después:** si todo cumple, avisá que terminaste, mostrá la revisión y, en una feature,
+  preguntá si archivás. Si algo no cumple o no es verificable, mostralo y proponé arreglo o
+  enmienda; en una feature, preguntá por el archivo recién cuando se resuelva o el usuario acepte
+  lo que queda.

@@ -96,13 +96,14 @@ plan en `intent/<slug>/`, sin contradecir el intent raíz. Todo `intent/` fuera 
 es el backlog, borradores incluidos; otro agente puede prepararlos, pero siguen necesitando tu
 aprobación. El hook lista solo las rutas del backlog. `archivo` es un slug reservado.
 
-Al terminar de implementar un intent, un agente en contexto nuevo solo con intent y repo (o
-Claude si no puede) hace la revisión de cierre: verifica que esté finalizado, que lo construido
-cumpla Resultado esperado y Restricciones sin Fuera de alcance, y que el flujo funcione de punta
-a punta. Deja una línea por punto en `avance.md`; luego Claude avisa y pregunta si archiva;
-archiva solo con tu OK. Si confirmás que terminó y pedís archivar, archiva sin revisión.
+Al terminar de implementar un intent, un agente en contexto nuevo, que recibe solo el intent y el
+repo (o Claude, si no puede lanzarlo), hace la revisión de cierre: contrasta lo construido con el
+Resultado esperado, las Restricciones y el Fuera de alcance, ejercita el flujo de punta a punta y
+verifica que esté finalizado. Deja una línea por punto, con evidencia, en `avance.md`; luego
+Claude avisa y, en una feature, pregunta si archiva. Si confirmás que una feature terminó y solo
+pedís archivarla, archiva sin revisión.
 
-Cuando confirmás que una feature está terminada, Claude mueve su carpeta entera a
+Cuando aprobás archivar una feature terminada, Claude mueve su carpeta entera a
 `intent/archivo/<slug>/`, sin borrar intent, spec, plan ni anexos. Antes, si el plan no refleja lo
 construido, lo actualiza en el mismo commit. El intent raíz nunca se archiva. Si un pedido toca
 una feature archivada, Claude la lee y propone reabrirla; solo la devuelve al backlog con tu OK.
