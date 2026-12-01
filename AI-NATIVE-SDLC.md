@@ -21,3 +21,5 @@
   el `intent.md` raíz. La misma cadena de aprobación rige para esos tres artefactos.
 - Backlog: todo `intent/` fuera de `intent/archivo/`, borradores incluidos. `archivo` es reservado;
   archivar, reabrir o migrar requiere mi OK. Para hacerlo, seguí la skill `ai-native-sdlc`.
+- Al terminar de implementar un intent, hacé la revisión de cierre contra el intent (según la
+  skill `ai-native-sdlc`) antes de avisarme que terminaste y de preguntar si se archiva.
