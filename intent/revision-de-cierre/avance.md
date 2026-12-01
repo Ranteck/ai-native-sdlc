@@ -110,3 +110,14 @@ La otra opción es aceptar que falten los tests y archivar igual. No la recomien
 Aparte: hay una carpeta `.serena/` sin trackear. La creó la herramienta Serena durante esta sesión y no es parte de la feature, así que no la commiteé. Si querés, la agrego a `.gitignore` en un commit separado.
 
 No revisé el caso `./saludo.sh ""` porque el intent no lo cubre. `git status` y `git log` pedían aprobación, así que confirmé que no quedaba nada sin commitear con `git diff-index` y `git ls-files`.
+
+## 2026-12-01 · prueba final · run run_9eb8a52d4c62 · task_3800d0c5b087
+
+prueba final: falla · commit 10ab69058e864c20191007f0a49840ecc9253d61
+git rev-parse HEAD → exit 0 (10ab69058e864c20191007f0a49840ecc9253d61)
+git status --porcelain → exit 0 (solo ?? .serena/ ignorada en worktree y /home/denis/Proyectos/ai-native-sdlc)
+git -C /home/denis/Proyectos/ai-native-sdlc diff --quiet 10ab69058e864c20191007f0a49840ecc9253d61 -- skills AI-NATIVE-SDLC.md README.md evals → exit 0
+evals/run.sh → exit 1 (6 passed, 3 failed: E1-E6 PASS; E7-E9 FAIL por límite de 5 h del CLI claude, reset 8:30pm America/Argentina/Buenos_Aires)
+T1 → pasa (REQ-1: SKILL.md:158-159 y AI-NATIVE-SDLC.md:24-26; REQ-2: SKILL.md:166-167; REQ-3: SKILL.md:163-165; REQ-4: SKILL.md:165-166; REQ-5: SKILL.md:161-162; REQ-6: SKILL.md:168-172; REQ-7: SKILL.md:173-176; REQ-8: SKILL.md:144-150)
+T2 → falla (claude -p exit 1 por límite de 5 h del CLI claude, reset 8:30pm America/Argentina/Buenos_Aires; directorios temporales borrados)
+T3 → falla (no corrido por límite de 5 h del CLI claude; directorios temporales borrados)
