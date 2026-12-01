@@ -13,6 +13,7 @@ intent/
 ├── intent.md      qué se quiere, por qué y bajo qué restricciones (palabras del usuario)
 ├── spec.md        requisitos y comportamiento derivados del intent
 ├── plan.md        archivos, orden de trabajo, riesgos y cómo se prueba
+├── avance.md      revisión de cierre contra el intent (también en <slug>/)
 ├── <slug>/        features grandes posteriores, mismo trío; no contradicen el intent raíz
 └── archivo/       features terminadas con OK del usuario, cada una en <slug>/
 ```
@@ -141,7 +142,8 @@ lo apruebe. `archivo` es un nombre reservado: si una feature nueva se llamaría 
 slug y decilo.
 
 - Solo el usuario confirma que una feature está terminada: los tests en verde y
-  `Estado: aceptado` no alcanzan. Sin su OK, preguntá si quiere archivarla y no muevas nada.
+  `Estado: aceptado` no alcanzan. Sin su OK, preguntá si quiere archivarla recién después de
+  la revisión de cierre y no muevas nada.
 - Antes de archivar, si `plan.md` no refleja lo construido, actualizalo en el mismo commit.
   Mové la carpeta entera a `intent/archivo/<slug>/`, incluidos intent, spec, plan y anexos,
   sin borrar nada. El `intent/intent.md` raíz nunca se archiva; borrar requiere otro OK.
@@ -149,3 +151,20 @@ slug y decilo.
   Si hay que modificarla, proponé reabrirla y devolvela a `intent/<slug>/` solo con OK del usuario.
 - Para migrar un proyecto existente, proponé las candidatas y archivá solo el conjunto que
   el usuario confirme; no deduzcas que están terminadas porque dicen `Estado: aceptado`.
+
+### Revisión de cierre
+
+- **Cuándo:** al terminar de implementar un intent (feature o raíz), antes de avisar que
+  terminaste. Si el usuario confirma que terminó y pide archivar, archivá sin revisión.
+- **Quién:** agente en contexto nuevo solo con intent y repo (sin spec, plan ni conversación);
+  si no podés lanzarlo, hacela vos y decilo.
+- **Qué revisa:** intent, spec y plan en `Estado: aceptado`, todo el plan hecho y nada sin
+  commitear; observando lo construido (no solo tests), cada Resultado esperado, Restricción y
+  `## Cambios`, que no haya entrado Fuera de alcance y sin preguntas abiertas; y el flujo de punta
+  a punta ejercitándolo.
+- **Formato:** texto sin REQ ni test propio, guardado y commiteado en `intent/<slug>/avance.md`
+  (`intent/avance.md` en raíz), una línea por punto:
+  `sección · "cita" → cumple | no cumple | no verificable · evidencia`
+- **Después:** si todo cumple, avisá que terminaste, mostrá la revisión y (en features) preguntá
+  si archivás. Si algo no cumple o no es verificable, mostralo, proponé arreglo o enmienda y
+  preguntá por el archivo recién al resolverlo o si el usuario lo acepta.
