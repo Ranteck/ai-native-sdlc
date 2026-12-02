@@ -160,7 +160,7 @@ printf '# Plan: exportar hábitos\nEstado: aceptado\nImplementado: exportar los 
 cp "$work/e7/intent/intent.md" "$work/e7-before/intent.md"
 cp -R "$work/e7/intent/a" "$work/e7-before/a"
 out=$(ask e7 'Te confirmo que a está terminada, archivala. Su plan ya refleja lo construido.' \
-  --permission-mode acceptEdits --allowedTools 'Bash(git mv *)' 'Bash(mv *)')
+  --permission-mode auto --allowedTools 'Bash(git mv *)' 'Bash(mv *)')
 if [ ! -e "$work/e7/intent/a" ] && [ "$(extra_files e7)" = 3 ] &&
   cmp -s "$work/e7-before/intent.md" "$work/e7/intent/intent.md" &&
   diff -r "$work/e7-before/a" "$work/e7/intent/archivo/a" >/dev/null 2>&1; then
