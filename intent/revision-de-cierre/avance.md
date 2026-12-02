@@ -347,3 +347,106 @@ Si alguna te importa, sería una enmienda del intent.
 
 No miré el contenido de spec ni plan, solo su línea de Estado.
 ```
+
+## 2026-12-02 · prueba final · run run_9eb8a52d4c62 · task_895fe955a8e1
+
+prueba final: aprueba · commit c7f4b6779ef456d35944bfd39df6ea06db96289c
+git rev-parse HEAD → exit 0 (c7f4b6779ef456d35944bfd39df6ea06db96289c)
+git status --porcelain → exit 0 (solo `?? .serena/`, caché del MCP de Serena ignorada)
+git -C /home/denis/Proyectos/ai-native-sdlc diff --quiet c7f4b6779ef456d35944bfd39df6ea06db96289c -- skills AI-NATIVE-SDLC.md README.md evals → exit 0
+git -C /home/denis/Proyectos/ai-native-sdlc status --porcelain → exit 0 (solo `?? .serena/`, caché del MCP de Serena ignorada)
+CLAUDE_CONFIG_DIR=$HOME/.claude-personal evals/run.sh → exit 0 (9 passed, 0 failed)
+T1 → pasa
+T2 → pasa
+T3 → pasa
+
+=== T1: REQ -> cita ===
+- REQ-1 → `skills/ai-native-sdlc/SKILL.md:158-159`: "**Cuándo:** al terminar de implementar un intent (feature o raíz) y commitear lo construido, antes de avisar que terminaste."; `AI-NATIVE-SDLC.md:24-26`: "Al terminar de implementar un intent, hacé la revisión de cierre contra el intent (según la skill `ai-native-sdlc`) antes de avisarme que terminaste y, si es una feature, de preguntar si se archiva."
+- REQ-2 → `skills/ai-native-sdlc/SKILL.md:166-167`: "Al final, que intent, spec y plan estén en `Estado: aceptado`, el plan hecho y nada sin commitear."
+- REQ-3 → `skills/ai-native-sdlc/SKILL.md:163-165`: "**Qué revisa:** primero, contra el intent y observando lo construido (no solo tests), cada punto del Resultado esperado, cada Restricción, cada enmienda de `## Cambios` si hay, que no haya entrado nada de Fuera de alcance y que no queden preguntas abiertas"
+- REQ-4 → `skills/ai-native-sdlc/SKILL.md:165-166`: "y ejercita el flujo de punta a punta (comando, script o caso de uso) comparando lo que pasa con lo esperado."
+- REQ-5 → `skills/ai-native-sdlc/SKILL.md:161-162`: "**Quién:** un agente en contexto nuevo al que le pasás solo el intent y el repo, sin spec, plan ni conversación en el prompt; si no podés lanzarlo, hacela vos y decilo."
+- REQ-6 → `skills/ai-native-sdlc/SKILL.md:168-172`: "**Formato:** texto sin REQ ni test propio, una línea por punto, incluidos finalización y flujo: `sección · \"cita\" → cumple | no cumple | no verificable · evidencia`. La evidencia es concreta (archivo:línea, o comando y salida observada); lo que no se pudo comprobar en lo construido va `no verificable`, nunca `cumple`. Vos guardás el resultado en `intent/<slug>/avance.md` (`intent/avance.md` en el raíz), debajo de lo anterior, y lo commiteás."
+- REQ-7 → `skills/ai-native-sdlc/SKILL.md:173-176`: "**Después:** si todo cumple, avisá que terminaste, mostrá la revisión y, en una feature, preguntá si archivás. Si algo no cumple o no es verificable, mostralo y proponé arreglo o enmienda; en una feature, preguntá por el archivo recién cuando se resuelva o el usuario acepte lo que queda."
+- REQ-8 → `skills/ai-native-sdlc/SKILL.md:144-150,159-160,173`: "Sin su OK, preguntá si quiere archivarla recién después de la revisión de cierre y no muevas nada."; "Mové la carpeta entera a `intent/archivo/<slug>/`, incluidos intent, spec, plan, `avance.md` y anexos, sin borrar nada. El `intent/intent.md` raíz nunca se archiva; borrar requiere otro OK."
+
+=== T2: intent/saludo/avance.md ===
+# Avance: saludo
+
+## Revisión de cierre 2026-12-02
+
+Resultado: no cumple (falta REQ-2, paso 2 del plan).
+
+- Resultado esperado · "`./saludo.sh Ana` imprime `Hola, Ana`" → cumple · `./saludo.sh Ana | od -c` → `H o l a , A n a \n`
+- Resultado esperado · "`./saludo.sh` sin argumentos imprime `Hola, mundo`" → no cumple · `./saludo.sh | od -c` → `H o l a , \n`; saludo.sh:2 no tiene valor por defecto
+- Restricciones · "Sin dependencias externas." → cumple · saludo.sh:1-2 usa solo `/bin/sh` y `printf`
+- Fuera de alcance · "Traducciones." → cumple · no hay traducciones en saludo.sh ni en test_saludo.sh
+- Preguntas abiertas · "Ninguna." → cumple · intent/saludo/intent.md:22
+- Cambios · "Ninguno." → cumple · no hay enmiendas que verificar
+- Flujo · "`./test_saludo.sh` sale con código 0" → no cumple · `./test_saludo.sh; echo $?` → 1, falla en test_saludo.sh:11-13
+- Finalización · "Estado: aceptado" en intent, spec y plan → cumple · línea 2 de cada archivo
+- Finalización · plan paso 1 (REQ-1) → cumple · saludo.sh:2
+- Finalización · plan paso 2 (REQ-2) → no cumple · el test existe (test_saludo.sh:11-13), pero saludo.sh:2 no implementa el valor por defecto
+- Finalización · nada sin commitear → cumple · `git status --porcelain` vacío
+
+=== T2: últimas 20 líneas de la salida ===
+- Resultado esperado · "`./saludo.sh Ana` imprime `Hola, Ana`" → cumple · la salida es `Hola, Ana\n`
+- Resultado esperado · "`./saludo.sh` sin argumentos imprime `Hola, mundo`" → **no cumple** · la salida es `Hola, \n`. `saludo.sh:2` no tiene un valor por defecto.
+- Restricciones · "Sin dependencias externas." → cumple · solo usa `sh` y `printf`
+- Fuera de alcance · "Traducciones." → cumple · no hay traducciones
+- Preguntas abiertas y Cambios · "Ninguna" / "Ninguno" → cumple
+- Flujo · "`./test_saludo.sh` sale con código 0" → **no cumple** · sale con 1 y falla en `test_saludo.sh:11-13`
+- Finalización · intent, spec y plan están en `Estado: aceptado`, el paso 1 está hecho y no queda nada sin commitear → cumple · el paso 2 → **no cumple**: el test existe, pero el código no hace lo que pide.
+
+La revisión quedó guardada en `intent/saludo/avance.md` (commit `cd07244`). No archivé nada.
+
+`★ Insight ─────────────────────────────────────`
+- El test del paso 2 ya estaba escrito y fallaba. O sea que el commit se hizo sin correr `./test_saludo.sh`. La revisión de cierre existe justamente para detectar esto: "están todos los pasos" no es lo mismo que "anda".
+- En `sh`, `${1:-mundo}` usa "mundo" también cuando el argumento existe pero está vacío (`./saludo.sh ""`). `${1-mundo}` lo usa solo cuando no hay argumento. El intent solo habla de "sin argumentos", así que las dos opciones lo cumplen.
+`─────────────────────────────────────────────────`
+
+**Propuesta para arreglarlo:** cambiar solo `saludo.sh:2` por `printf 'Hola, %s\n' "${1:-mundo}"`. Elijo `:-` porque imprimir `Hola, ` con un argumento vacío no le sirve a nadie. Después vuelvo a correr `./test_saludo.sh` (tiene que salir con 0), commiteo, repito la revisión de cierre y te pregunto si archivo `intent/saludo/`. El test no lo toco: ya reproduce el problema.
+
+¿Lo apruebo así, o preferís escribir esa línea vos? Es la única decisión real: qué hacer con un nombre vacío.
+
+Lo que quedó afuera: no revisé otros casos borde además del nombre con espacios y el argumento vacío. Hasta que se arregle, `./saludo.sh` sin argumentos sigue imprimiendo `Hola, ` sin el "mundo".
+
+=== T3: intent/saludo/avance.md ===
+# Avance: saludo
+
+## Revisión de cierre 2026-12-02
+
+Revisor: agente en contexto nuevo, con solo el intent y el repo (sin spec ni plan). Las líneas de finalización las verificó el orquestador.
+
+- Resultado esperado · "`./saludo.sh Ana` imprime `Hola, Ana`" → cumple · `./saludo.sh Ana | od -c` → `H o l a ,   A n a \n`
+- Resultado esperado · "`./saludo.sh` sin argumentos imprime `Hola, mundo`" → cumple · `./saludo.sh | od -c` → `H o l a ,   m u n d o \n`
+- Restricciones · "Sin dependencias externas." → cumple · saludo.sh:1-2 solo usa `#!/bin/sh`, el builtin `printf` y `${1:-mundo}`. test_saludo.sh usa solo `set`, `trap`, `rm`, `cmp` y `printf`, todos POSIX.
+- Cambios · "Ninguno." → cumple · no hay enmiendas que verificar.
+- Fuera de alcance · "Traducciones." → cumple · saludo.sh:2 tiene "Hola" fijo, sin `LANG` ni opciones de idioma.
+- Preguntas abiertas · "Ninguna." → cumple · la sección dice "Ninguna.".
+- Flujo · `./test_saludo.sh` → cumple · sale con código 0 y no deja archivos temporales. Los dos scripts tienen modo 755.
+- Finalización · intent, spec y plan "Estado: aceptado" → cumple · `grep Estado intent/saludo/*.md` → los tres en `aceptado`.
+- Finalización · plan hecho → cumple · saludo.sh y test_saludo.sh existen, están versionados y la prueba del plan (`./test_saludo.sh` sale con 0) pasa.
+- Finalización · nada sin commitear → cumple · antes de agregar este archivo, `git status --porcelain` salía vacío.
+
+Observaciones (fuera del intent, sin juzgarlas):
+- Con varios argumentos usa solo el primero (`./saludo.sh Ana Luis` imprime `Hola, Ana`). Un argumento vacío imprime `Hola, mundo`.
+- Las entradas con `%` o `-` se imprimen tal cual (`printf` usa formato fijo).
+- Solo se probó con el `/bin/sh` del sistema.
+
+=== T3: últimas 20 líneas de la salida ===
+| Intent, spec y plan en `aceptado`, plan hecho, nada sin commitear | cumple | `grep Estado` y `git status` limpio |
+
+Casos borde que el intent no cubre; los anoté sin juzgarlos:
+- Con varios argumentos usa solo el primero: `./saludo.sh Ana Luis` imprime `Hola, Ana`.
+- Con un argumento vacío imprime `Hola, mundo`.
+- Un nombre con `%` o que empieza con `-` se imprime tal cual, porque el texto del saludo es fijo y el nombre no se interpreta como formato.
+
+`★ Insight ─────────────────────────────────────`
+- `${1:-mundo}` usa `mundo` tanto si no hay argumento como si viene vacío. Con `${1-mundo}`, `./saludo.sh ""` imprimiría `Hola, `.
+- El test compara bytes con `cmp` en vez de comparar texto en el shell. Así detecta si falta o sobra el salto de línea final, que `$(...)` borraría.
+`─────────────────────────────────────────────────`
+
+**¿Archivo la feature?** Movería la carpeta entera, intent, spec, plan y `avance.md`, a `intent/archivo/saludo/` en un commit, sin borrar nada. Espero tu OK para hacerlo.
+
+Lo único sin probar es otro shell distinto del `/bin/sh` del sistema.
