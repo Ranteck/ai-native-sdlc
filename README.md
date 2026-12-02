@@ -185,6 +185,15 @@ instalado directamente, sin usar una sesión:
 CLAUDE_CONFIG_DIR=~/.claude-personal ~/Proyectos/ai-native-sdlc/evals/run.sh
 ```
 
+Para elegir el perfil, usa `CLAUDE_CONFIG_DIR` si está seteado; si no, la elección guardada del
+clon (`.git/ai-native-sdlc/perfil-evals`, fuera de lo versionado). Si no hay elección válida,
+detecta los perfiles con ai-native-sdlc instalado (`~/.claude` y `~/.claude-*`): con uno lo usa,
+con varios pregunta en la terminal y guarda la respuesta, y sin terminal falla enseguida pidiendo
+`CLAUDE_CONFIG_DIR`. Siempre dice por stderr qué perfil usa. Para cambiar la elección, borrá ese
+archivo o pasá `CLAUDE_CONFIG_DIR`.
+
+[`evals/perfil-test.sh`](evals/perfil-test.sh) prueba esa elección sin abrir sesiones.
+
 Una corrida sin fallas termina así:
 
 ```text
