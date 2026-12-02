@@ -2,7 +2,7 @@
 # Behavioral evals for an installed ai-native-sdlc profile. Model behavior needs real `claude -p`
 # sessions in throwaway projects; E6 tests the installed hook directly to avoid a needless session.
 # Each run costs eight sessions.
-# Usage: evals/run.sh   or   CLAUDE_CONFIG_DIR=/path/to/profile evals/run.sh
+# Usage: evals/run.sh (detects or recalls a profile) or CLAUDE_CONFIG_DIR=/path/to/profile evals/run.sh
 set -eu
 
 fail() {
@@ -10,7 +10,93 @@ fail() {
   exit 1
 }
 
-dir="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+is_candidate() {
+  [ -d "$1" ] &&
+    grep -qxE '@(.*/)?AI-NATIVE-SDLC\.md' "$1/CLAUDE.md" 2>/dev/null &&
+    grep -q '/skills/ai-native-sdlc/scripts/load-intent.sh' "$1/settings.json" 2>/dev/null
+}
+
+change_hint=''
+if [ "${CLAUDE_CONFIG_DIR+x}" = x ]; then
+  dir=$CLAUDE_CONFIG_DIR
+  [ -n "$dir" ] || fail 'CLAUDE_CONFIG_DIR está vacío; indicá la ruta del perfil.'
+  origin='variable CLAUDE_CONFIG_DIR'
+else
+  # Resolve Git metadata from the runner so linked worktrees share the choice.
+  script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P) ||
+    fail 'no se pudo ubicar el directorio de evals.'
+  saved=''
+  dir=''
+  if common_dir=$(git -C "$script_dir" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); then
+    saved="$common_dir/ai-native-sdlc/perfil-evals"
+    if [ -f "$saved" ]; then
+      saved_profile=$(cat "$saved") || fail "no se pudo leer la elección guardada en $saved."
+      case "$saved_profile" in
+        "$HOME/.claude"|"$HOME"/.claude-*)
+          if [ "${saved_profile%/*}" = "$HOME" ] && is_candidate "$saved_profile"; then
+            dir=$saved_profile
+            origin='elección guardada'
+            change_hint=" Para cambiarla, borrá $saved o pasá CLAUDE_CONFIG_DIR."
+          fi
+          ;;
+      esac
+      if [ -z "$dir" ]; then
+        printf 'La elección guardada ya no es candidata (%s). Se vuelven a detectar los perfiles.\n' \
+          "$saved_profile" >&2
+      fi
+    fi
+  else
+    printf 'Las evals están fuera de un clon de git o Git no pudo ubicarlo. La elección no se guarda.\n' >&2
+  fi
+
+  if [ -z "$dir" ]; then
+    set --
+    for candidate in "$HOME/.claude" "$HOME"/.claude-*; do
+      if is_candidate "$candidate"; then
+        set -- "$@" "$candidate"
+      fi
+    done
+    case $# in
+      0) fail 'no se encontró ningún perfil con ai-native-sdlc; corré install.sh primero.' ;;
+      1) dir=$1; origin='único candidato' ;;
+      *)
+        if [ ! -t 0 ]; then
+          fail "hay varios perfiles candidatos: $*
+Usá CLAUDE_CONFIG_DIR=<perfil> evals/run.sh.
+Si sos un agente, preguntale al usuario qué perfil usar y guardá la respuesta en tu memoria."
+        fi
+        printf 'Elegí un perfil para las evals:\n' >&2
+        number=1
+        for candidate do
+          printf '  %s) %s\n' "$number" "$candidate" >&2
+          number=$((number + 1))
+        done
+        printf 'Número de perfil: ' >&2
+        IFS= read -r choice || fail 'no se pudo leer la elección del perfil.'
+        number=1
+        for candidate do
+          if [ "$choice" = "$number" ]; then
+            dir=$candidate
+            break
+          fi
+          number=$((number + 1))
+        done
+        [ -n "$dir" ] || fail 'el número de perfil no es válido.'
+        origin='elegido ahora'
+        if [ -n "$saved" ]; then
+          mkdir -p "${saved%/*}" || fail "no se pudo crear el directorio para $saved."
+          pending=$(mktemp "$saved.XXXXXX") || fail "no se pudo preparar la elección en $saved."
+          if ! printf '%s\n' "$dir" > "$pending" || ! mv -f "$pending" "$saved"; then
+            rm -f "$pending"
+            fail "no se pudo guardar la elección en $saved."
+          fi
+        fi
+        ;;
+    esac
+  fi
+fi
+export CLAUDE_CONFIG_DIR="$dir"
+printf 'Perfil: %s (%s).%s\n' "$dir" "$origin" "$change_hint" >&2
 command -v claude >/dev/null 2>&1 || fail 'necesitás el CLI claude.'
 # The evals test the installed profile, not the repo files, so an uninstalled profile is an error.
 grep -qxE '@(.*/)?AI-NATIVE-SDLC\.md' "$dir/CLAUDE.md" ||
