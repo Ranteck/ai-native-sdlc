@@ -186,7 +186,8 @@ CLAUDE_CONFIG_DIR=~/.claude-personal ~/Proyectos/ai-native-sdlc/evals/run.sh
 ```
 
 Para elegir el perfil, usa `CLAUDE_CONFIG_DIR` si está seteado; si no, la elección guardada del
-clon (`.git/ai-native-sdlc/perfil-evals`, fuera de lo versionado). Si no hay elección válida,
+clon, en `ai-native-sdlc/perfil-evals` dentro del directorio común de Git (compartido con sus
+worktrees y fuera de lo versionado). Si no hay elección válida,
 detecta los perfiles con ai-native-sdlc instalado (`~/.claude` y `~/.claude-*`): con uno lo usa,
 con varios pregunta en la terminal y guarda la respuesta, y sin terminal falla enseguida pidiendo
 `CLAUDE_CONFIG_DIR`. Siempre dice por stderr qué perfil usa. Para cambiar la elección, borrá ese

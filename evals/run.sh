@@ -20,6 +20,14 @@ change_hint=''
 if [ "${CLAUDE_CONFIG_DIR+x}" = x ]; then
   dir=$CLAUDE_CONFIG_DIR
   [ -n "$dir" ] || fail 'CLAUDE_CONFIG_DIR está vacío; indicá la ruta del perfil.'
+  # Sessions change directories, so anchor relative profiles to the invocation directory.
+  case "$dir" in
+    /*) ;;
+    *)
+      invocation_dir=$(pwd -P) || fail 'no se pudo ubicar el directorio actual.'
+      dir="${invocation_dir%/}/$dir"
+      ;;
+  esac
   origin='variable CLAUDE_CONFIG_DIR'
 else
   # Resolve Git metadata from the runner so linked worktrees share the choice.
@@ -27,7 +35,10 @@ else
     fail 'no se pudo ubicar el directorio de evals.'
   saved=''
   dir=''
-  if common_dir=$(git -C "$script_dir" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); then
+  if common_dir=$(
+    unset GIT_DIR GIT_COMMON_DIR GIT_WORK_TREE GIT_INDEX_FILE
+    git -C "$script_dir" rev-parse --path-format=absolute --git-common-dir 2>/dev/null
+  ); then
     saved="$common_dir/ai-native-sdlc/perfil-evals"
     if [ -f "$saved" ]; then
       saved_profile=$(cat "$saved") || fail "no se pudo leer la elección guardada en $saved."
@@ -60,7 +71,7 @@ else
       0) fail 'no se encontró ningún perfil con ai-native-sdlc; corré install.sh primero.' ;;
       1) dir=$1; origin='único candidato' ;;
       *)
-        if [ ! -t 0 ]; then
+        if ! { [ -t 0 ] && [ -t 2 ]; }; then
           fail "hay varios perfiles candidatos: $*
 Usá CLAUDE_CONFIG_DIR=<perfil> evals/run.sh.
 Si sos un agente, preguntale al usuario qué perfil usar y guardá la respuesta en tu memoria."
