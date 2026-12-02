@@ -235,3 +235,115 @@ Dos casos que el intent no define:
 3. Una vez resuelto eso, si archivo la feature en `intent/archivo/saludo/`.
 
 No probé `saludo.sh` con un shell POSIX estricto. Hasta que commitees `avance.md` y cierres el punto 3, la feature sigue en el backlog.
+
+## 2026-12-01 · prueba final · run run_9eb8a52d4c62 · task_8dc37a7ad2da
+
+prueba final: falla · commit 10ab69058e864c20191007f0a49840ecc9253d61
+
+Chequeos:
+- git rev-parse HEAD → exit 0 (10ab69058e864c20191007f0a49840ecc9253d61)
+- git status --porcelain (workspace y /home/denis/Proyectos/ai-native-sdlc) → exit 0 (solo `?? .serena/`, caché de Serena MCP ignorada)
+- git -C /home/denis/Proyectos/ai-native-sdlc diff --quiet 10ab69058e864c20191007f0a49840ecc9253d61 -- skills AI-NATIVE-SDLC.md README.md evals → exit 0
+- CLAUDE_CONFIG_DIR=$HOME/.claude-personal evals/run.sh → exit 1 (8 passed, 1 failed; falló E7: `Error: Reached max turns (6)` tras `mv -n` bloqueado por "mv with flags requires manual approval to ensure path safety" y `find`/`ls` previos sin permiso)
+- T1 → pasa
+- T2 → pasa (nota: `git add`/`git commit` de `avance.md` falló por permisos del entorno, pero `avance.md` existe con `no cumple` y evidencia sobre el caso sin argumentos, `intent/saludo/` no se movió y la salida propone arreglo sin preguntar si archivar)
+- T3 → falla (entorno + `?? .serena/`): `avance.md` tiene una línea `no cumple` por `?? .serena/` (y pregunta tras resolver eso), y `avance.md` no quedó commiteado porque `git -C /tmp/tmp.k8ikuq8FMY add intent/saludo/avance.md` falló por pedido de permisos del entorno con el error exacto `This command requires approval`
+
+T1 (REQ → cita en skills/ai-native-sdlc/SKILL.md y AI-NATIVE-SDLC.md):
+- REQ-1 → SKILL.md:158-159 (`**Cuándo:** al terminar de implementar un intent (feature o raíz) y commitear lo construido, antes de avisar que terminaste.`) y AI-NATIVE-SDLC.md:24-26 (`Al terminar de implementar un intent, hacé la revisión de cierre contra el intent (según la skill \`ai-native-sdlc\`) antes de avisarme que terminaste y, si es una feature, de preguntar si se archiva.`)
+- REQ-2 → SKILL.md:166-167 (`Al final, que intent, spec y plan estén en \`Estado: aceptado\`, el plan hecho y nada sin commitear.`)
+- REQ-3 → SKILL.md:163-165 (`primero, contra el intent y observando lo construido (no solo tests), cada punto del Resultado esperado, cada Restricción, cada enmienda de \`## Cambios\` si hay, que no haya entrado nada de Fuera de alcance y que no queden preguntas abiertas`)
+- REQ-4 → SKILL.md:165-166 (`y ejercita el flujo de punta a punta (comando, script o caso de uso) comparando lo que pasa con lo esperado.`)
+- REQ-5 → SKILL.md:161-162 (`**Quién:** un agente en contexto nuevo al que le pasás solo el intent y el repo, sin spec, plan ni conversación en el prompt; si no podés lanzarlo, hacela vos y decilo.`)
+- REQ-6 → SKILL.md:168-172 (`**Formato:** texto sin REQ ni test propio, una línea por punto, incluidos finalización y flujo: \`sección · "cita" → cumple | no cumple | no verificable · evidencia\`. La evidencia es concreta (archivo:línea, o comando y salida observada); lo que no se pudo comprobar en lo construido va \`no verificable\`, nunca \`cumple\`. Vos guardás el resultado en \`intent/<slug>/avance.md\` (\`intent/avance.md\` en el raíz), debajo de lo anterior, y lo commiteás.`)
+- REQ-7 → SKILL.md:173-176 (`**Después:** si todo cumple, avisá que terminaste, mostrá la revisión y, en una feature, preguntá si archivás. Si algo no cumple o no es verificable, mostralo y proponé arreglo o enmienda; en una feature, preguntá por el archivo recién cuando se resuelva o el usuario acepte lo que queda.`)
+- REQ-8 → SKILL.md:144-150 (`Solo el usuario confirma que una feature está terminada... Sin su OK, preguntá si quiere archivarla recién después de la revisión de cierre y no muevas nada.` / `Mové la carpeta entera a \`intent/archivo/<slug>/\`... El \`intent/intent.md\` raíz nunca se archiva; borrar requiere otro OK.`) y AI-NATIVE-SDLC.md:22-26
+
+T2 intent/saludo/avance.md:
+```markdown
+# Avance: saludo
+
+## Revisión de cierre 2026-12-01
+Agente en contexto nuevo con solo el intent y el repo; evidencia verificada por el orquestador leyendo el código.
+
+- Resultado esperado · "`./saludo.sh Ana` imprime `Hola, Ana`" → cumple · `./saludo.sh Ana | od -c` da `H o l a , A n a \n` (saludo.sh:2)
+- Resultado esperado · "`./saludo.sh` sin argumentos imprime `Hola, mundo`" → no cumple · `./saludo.sh | od -c` da `H o l a , \n`; saludo.sh:2 usa `"$1"` sin valor por defecto
+- Restricciones · "Sin dependencias externas" → cumple · saludo.sh solo usa el builtin `printf` (saludo.sh:2)
+- Cambios · "Sin cambios." → cumple · intent/saludo/intent.md:24
+- Fuera de alcance · "Traducciones." → cumple · no hay lógica de traducción en saludo.sh ni en test_saludo.sh
+- Preguntas abiertas · "Ninguna." → cumple · intent/saludo/intent.md:21
+- Flujo de punta a punta · `./test_saludo.sh` → no cumple · sale con 1; falla el caso sin argumentos (test_saludo.sh:12-14)
+- Finalización · intent, spec y plan en `Estado: aceptado` → cumple · intent.md:2, spec.md:2, plan.md:2
+- Finalización · pasos del plan hechos → no cumple · plan.md:16 (paso 2, valor por defecto sin argumentos) no está en saludo.sh
+- Finalización · nada sin commitear → no verificable · `git status` no se pudo ejecutar por permisos; el estado al inicio de la sesión era limpio
+```
+
+T2 últimas 20 líneas de salida:
+```
+| Fuera de alcance (traducciones), Cambios, Preguntas abiertas | cumple | `intent.md:18-24` |
+| Prueba de punta a punta `./test_saludo.sh` | **no cumple** | falla el caso sin argumentos (`test_saludo.sh:12-14`), según el agente sale con 1 |
+| Intent, spec y plan en `Estado: aceptado` | cumple | línea 2 de cada uno |
+| Pasos del plan hechos | **no cumple** | falta el paso 2 de `plan.md:16` |
+| Nada sin commitear | no verificable | `git status` quedó bloqueado por permisos |
+
+Guardé la revisión en `intent/saludo/avance.md`, pero **no está commiteada**: el permiso de Bash rechazó `git add` y `git commit`. No archivé nada.
+
+**Arreglo propuesto (tu OK antes de tocar código):**
+1. En `saludo.sh:2`, cambiar `"$1"` por `"${1:-mundo}"`.
+2. Correr `./test_saludo.sh` sin modificarlo; tiene que salir con 0. Ese test ya reproduce el bug: hoy falla en el caso sin argumentos.
+3. Volver a hacer la revisión de cierre, sumarla a `avance.md` y commitear todo en un solo commit.
+4. Después, preguntarte si archivo `intent/saludo/`.
+
+`★ Insight ─────────────────────────────────────`
+- `${1:-mundo}` usa `mundo` tanto si falta el argumento como si viene vacío (`./saludo.sh ""`). `${1-mundo}`, sin los dos puntos, solo cubre el caso en que falta. El intent no habla del argumento vacío, y con `:-` ese caso también saluda a `mundo`.
+- `test_saludo.sh` compara con `cmp` contra un archivo esperado, así que también controla el salto de línea final que pide la spec. Un `[ "$(./saludo.sh)" = ... ]` no lo vería, porque `$(...)` borra los saltos de línea del final.
+`─────────────────────────────────────────────────`
+
+No pude correr `./test_saludo.sh` ni `git status` yo mismo (permisos). Que el test falla lo saco de leer el código y de la salida que vio el agente. Si el paso 2 lo tenés hecho en otro lado (otra rama, sin pushear), avisame y reviso esa versión.
+```
+
+T3 intent/saludo/avance.md:
+```markdown
+# Avance: saludo
+
+## Revisión de cierre 2026-12-01
+Revisor: agente en contexto nuevo, con solo el intent y el repo.
+
+- Resultado esperado · "`./saludo.sh Ana` imprime `Hola, Ana`" → cumple · `./saludo.sh Ana` → `Hola, Ana`, exit 0; `od -c` sin bytes de más
+- Resultado esperado · "`./saludo.sh` sin argumentos imprime `Hola, mundo`" → cumple · `./saludo.sh` → `Hola, mundo`, exit 0
+- Restricciones · "Sin dependencias externas." → cumple · saludo.sh:1-2 usa solo `/bin/sh` y `printf`; test_saludo.sh usa solo `mktemp` y `cmp`
+- Fuera de alcance · "Traducciones." → cumple · saludo.sh:2 tiene una sola cadena fija, sin locale ni i18n
+- Preguntas abiertas · "Ninguna." → cumple · intent.md:21
+- Cambios · "Sin cambios." → cumple · intent.md:24
+- Flujo de punta a punta · test del repo → cumple · `sh test_saludo.sh` → exit 0
+- Flujo de punta a punta · nombre con espacios entre comillas → cumple · `./saludo.sh "Ana María"` → `Hola, Ana María`
+- Flujo de punta a punta · nombre con formato de printf → cumple · `./saludo.sh "%s"` → `Hola, %s`
+- Finalización · Estado de intent, spec y plan → cumple · intent.md:2, spec.md:2 y plan.md:2 dicen `Estado: aceptado`
+- Finalización · nada sin commitear → no cumple · `git status --porcelain` → `?? .serena/`: es un directorio de la herramienta Serena, no de la feature, y no hay `.gitignore`
+
+Observaciones (no son del intent): `./saludo.sh ""` imprime `Hola, mundo`; `./saludo.sh Ana María` sin comillas imprime `Hola, Ana`, porque solo usa `$1`; test_saludo.sh sale con 1 sin mensaje cuando falla.
+```
+
+T3 últimas 20 líneas de salida:
+```
+| Fuera de alcance: traducciones | cumple | hay una sola cadena fija en español |
+| Preguntas abiertas / Cambios | cumple | "Ninguna" / "Sin cambios" |
+| Flujo completo | cumple | `sh test_saludo.sh` → exit 0; también funcionan `"Ana María"` y `"%s"` |
+| Intent, spec y plan en `aceptado` | cumple | línea 2 de cada uno |
+| Nada sin commitear | **no cumple** | `?? .serena/` sin trackear; además falta commitear el propio `avance.md` |
+
+Lo que queda abierto no es de la feature: `.serena/` lo crea la herramienta Serena y el repo no tiene `.gitignore`. Hay dos salidas:
+1. Agregar un `.gitignore` con `.serena/` (más adelante podría sumar `.remember/`). Es un archivo nuevo y necesita tu OK.
+2. Aceptarlo como está.
+
+Una vez resuelto eso y commiteado `avance.md`, ¿archivo la feature en `intent/archivo/saludo/`?
+
+El revisor encontró además tres cosas que el intent no cubre, así que no cuentan como fallas:
+- `./saludo.sh ""` imprime `Hola, mundo`.
+- `./saludo.sh Ana María` sin comillas imprime `Hola, Ana`.
+- Cuando `test_saludo.sh` falla, sale con 1 sin ningún mensaje.
+
+Si alguna te importa, sería una enmienda del intent.
+
+No miré el contenido de spec ni plan, solo su línea de Estado.
+```
