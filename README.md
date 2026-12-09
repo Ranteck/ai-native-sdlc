@@ -1,5 +1,7 @@
 # ai-native-sdlc
 
+> **Espejo:** este repositorio es un espejo de la carpeta `ai-native-sdlc/` en [Ranteck/project-supervisor](https://github.com/Ranteck/project-supervisor). Los cambios y pull requests se hacen allá; el resto de este README sigue valiendo para instalarlo suelto.
+
 Hace que Claude Code siga por defecto el proceso de
 [The AI-Native SDLC Playbook](https://claude.com/es/resources/articles/the-ai-native-sdlc-playbook)
 de Anthropic, sin invocar nada. Con solo describir lo que querés construir, Claude escribe
