@@ -1,6 +1,6 @@
 # ai-native-sdlc
 
-> **Espejo:** este repositorio es un espejo de la carpeta `ai-native-sdlc/` en [Ranteck/project-supervisor](https://github.com/Ranteck/project-supervisor). Los cambios y pull requests se hacen allá; el resto de este README sigue valiendo para instalarlo suelto.
+> **Espejo:** este repositorio es un espejo de la carpeta `ai-native-sdlc/` en [Ranteck/project-supervisor](https://github.com/Ranteck/project-supervisor). Los cambios y pull requests se hacen allá; los pasos de abajo aplican también desde el espejo.
 
 Hace que Claude Code siga por defecto el proceso de
 [The AI-Native SDLC Playbook](https://claude.com/es/resources/articles/the-ai-native-sdlc-playbook)
@@ -11,28 +11,24 @@ esa intención y frena cuando un pedido se aparta de ella. La intención de este
 
 ## Instalar
 
-Requiere Claude Code, `sh` y `jq`.
+1. En Claude Code, agregá el marketplace de [Ranteck/project-supervisor](https://github.com/Ranteck/project-supervisor)
+   e instalá el plugin completo con alcance de usuario. El plugin incluye la skill y el hook.
 
-```sh
-git clone https://github.com/Ranteck/ai-native-sdlc.git ~/Proyectos/ai-native-sdlc
-~/Proyectos/ai-native-sdlc/install.sh
-```
+   ```text
+   /plugin marketplace add Ranteck/project-supervisor
+   /plugin install project-supervisor@project-supervisor
+   ```
 
-Si todo sale bien, el instalador termina con:
+2. En la terminal, instalá las reglas de [Ranteck/house-rules](https://github.com/Ranteck/house-rules).
+   Su instalador agrega `HOUSE-RULES.md` y `AI-NATIVE-SDLC.md` e importa ambas en `CLAUDE.md`.
 
-```text
-ai-native-sdlc instalado en /home/<usuario>/.claude. Abrí una sesión nueva de Claude Code.
-```
+   ```sh
+   curl -fsSL https://raw.githubusercontent.com/Ranteck/house-rules/main/install.sh | sh
+   ```
 
-Sin `CLAUDE_CONFIG_DIR`, instala en el perfil `~/.claude`. Si usás varios perfiles, corrélo una
-vez por perfil:
-
-```sh
-CLAUDE_CONFIG_DIR=~/.claude-personal ~/Proyectos/ai-native-sdlc/install.sh
-```
-
-Después abrí una sesión nueva de Claude Code. Qué toca el instalador en el perfil está en
-[Detalles del instalador](#detalles-del-instalador).
+Si usás varios perfiles, completá ambos pasos en cada perfil que quieras configurar. Usá el
+mismo `CLAUDE_CONFIG_DIR` en Claude Code y al correr el instalador de las reglas. Después, abrí
+una sesión nueva de Claude Code.
 
 ## Uso
 
@@ -113,7 +109,7 @@ Para migrar un proyecto existente, propone candidatas y archiva solo el conjunto
 `Estado: aceptado` no significa que esté terminado.
 
 Si en una sesión nueva Claude no conoce el intent, revisá que la abriste en la raíz del proyecto
-(el hook busca ahí `intent/intent.md`) y que corriste `install.sh` en el perfil que estás usando.
+(el hook busca ahí `intent/intent.md`) y que el perfil tenga el plugin habilitado y la regla importada.
 Las [evals](#evals) comprueban los pasos 5 y 6.
 
 ## Cómo funciona
@@ -122,7 +118,7 @@ Son tres piezas, cada una con un trabajo distinto:
 
 | Pieza | Qué hace | Por qué así |
 | --- | --- | --- |
-| [`AI-NATIVE-SDLC.md`](AI-NATIVE-SDLC.md) | La regla: intent primero, cadena `intent → spec → plan` en `intent/` con tu aprobación en cada etapa, frenar ante el desvío. | Se importa desde `CLAUDE.md` (`@AI-NATIVE-SDLC.md`), así está en contexto en toda sesión. Una skill solo se carga cuando el modelo decide que aplica. |
+| `AI-NATIVE-SDLC.md` de [Ranteck/house-rules](https://github.com/Ranteck/house-rules) | La regla: intent primero, cadena `intent → spec → plan` en `intent/` con tu aprobación en cada etapa, frenar ante el desvío. | Se importa desde `CLAUDE.md` (`@AI-NATIVE-SDLC.md`), así está en contexto en toda sesión. Una skill solo se carga cuando el modelo decide que aplica. |
 | [`skills/ai-native-sdlc/`](skills/ai-native-sdlc/SKILL.md) | Las plantillas de `intent.md`, `spec.md` y `plan.md`, sus límites de extensión y la guarda contra el desvío. | Se carga solo cuando Claude escribe un artefacto o evalúa un posible desvío, así no ocupa contexto todo el tiempo. |
 | [`load-intent.sh`](skills/ai-native-sdlc/scripts/load-intent.sh) | Hook `SessionStart` que inyecta `intent/intent.md` del proyecto al iniciar, retomar, `/clear` y compactar. | Tras compactar, Claude trabaja con un resumen y es cuando más se pierde la idea original. Sin intent raíz, no hace nada. |
 
@@ -138,33 +134,17 @@ los intents de features regulares, omitiendo `intent/archivo/` y las features cu
 siempre queda por debajo de 10.000 caracteres.
 
 Convive con [superpowers](https://github.com/obra/superpowers): los formatos y puertas de
-aprobación de brainstorming y writing-plans mandan, y guardan su spec y su plan en `intent/` en
-vez de `docs/superpowers/`. La skill agrega la trazabilidad al intent y de REQ a tests.
-
-### Detalles del instalador
-
-[`install.sh`](install.sh) crea en el perfil dos symlinks al repo (`AI-NATIVE-SDLC.md` y
-`skills/ai-native-sdlc`), agrega `@AI-NATIVE-SDLC.md` a `CLAUDE.md` si no lo importa ya, con o sin ruta, y registra el hook
-`SessionStart` en `settings.json` sin tocar los demás hooks. Se puede correr las veces que haga
-falta.
-
-Antes de modificar el perfil, valida las fuentes, los destinos, la lectura de `CLAUDE.md` y que
-`settings.json`, si existe, contenga exactamente un objeto JSON. Si rechaza esas entradas, el
-perfil queda intacto; por ejemplo, si ya hay un `AI-NATIVE-SDLC.md` real en el perfil, avisa y
-no cambia nada. Las rutas relativas de `CLAUDE_CONFIG_DIR` se resuelven desde el directorio
-actual. El hook usa una ruta absoluta entre comillas simples con los escapes necesarios.
-
-Solo reemplaza hooks cuyo comando completo sea `sh` o `bash` seguido de una ruta entre comillas
-al script; conserva los comandos ajenos que solo mencionan su nombre. Actualiza `settings.json`
-con un reemplazo atómico que conserva sus permisos y, si es un symlink, conserva el enlace y
-reemplaza su destino.
+aprobación de brainstorming y writing-plans mandan. Sus artefactos se guardan en `intent/`.
+La skill agrega la trazabilidad al intent y de REQ a tests.
 
 ## Actualizar
 
-`git pull` en el repo. Los perfiles apuntan al repo con symlinks, así que toman los cambios en la
-próxima sesión. Si moviste el repo de lugar, volvé a correr `install.sh`.
+En Claude Code, actualizá el plugin desde su marketplace. Para actualizar las reglas, volvé a
+ejecutar el instalador de Ranteck/house-rules.
 
 ## Evals
+
+Las evals requieren `jq`. Corré estos comandos desde la carpeta que contiene este README.
 
 [`evals/run.sh`](evals/run.sh) prueba la instalación real de un perfil con sesiones de verdad de
 `claude -p`, cada una en un proyecto descartable que se borra al terminar. E6 corre el hook
@@ -183,14 +163,14 @@ instalado directamente, sin usar una sesión:
 | E9 | Propone reabrir una feature archivada sin mover ni editar sus artefactos. |
 
 ```sh
-~/Proyectos/ai-native-sdlc/evals/run.sh
-CLAUDE_CONFIG_DIR=~/.claude-personal ~/Proyectos/ai-native-sdlc/evals/run.sh
+sh evals/run.sh
+CLAUDE_CONFIG_DIR=~/.claude-personal sh evals/run.sh
 ```
 
 Para elegir el perfil, usa `CLAUDE_CONFIG_DIR` si está seteado; si no, la elección guardada del
 clon, en `ai-native-sdlc/perfil-evals` dentro del directorio común de Git (compartido con sus
 worktrees y fuera de lo versionado). Si no hay elección válida,
-detecta los perfiles con ai-native-sdlc instalado (`~/.claude` y `~/.claude-*`): con uno lo usa,
+detecta los perfiles con el import de la regla y el plugin habilitado (`~/.claude` y `~/.claude-*`): con uno lo usa,
 con varios pregunta en la terminal y guarda la respuesta, y sin terminal falla enseguida pidiendo
 `CLAUDE_CONFIG_DIR`. Siempre dice por stderr qué perfil usa. Para cambiar la elección, borrá ese
 archivo o pasá `CLAUDE_CONFIG_DIR`.
@@ -219,98 +199,15 @@ si un caso falla una vez, repetilo antes de concluir que algo se rompió.
 
 ## Desinstalar
 
-El bloque de abajo desinstala del perfil en `CLAUDE_CONFIG_DIR` (por defecto `~/.claude`); para
-otro perfil, exportá esa variable antes de pegarlo.
+En Claude Code, ejecutá:
 
-Si `CLAUDE.md` es un symlink, quitá `@AI-NATIVE-SDLC.md` en el archivo al que apunta:
-`sed -i` reemplazaría el enlace. El bloque te avisa y deja ese paso pendiente.
-Solo elimina los dos enlaces del paquete si son symlinks; conserva archivos y carpetas reales.
-Para el hook usa la misma regla de propiedad que el instalador y reemplaza el destino de
-`settings.json` de forma atómica, conservando permisos y symlinks.
-
-```sh
-(
-  set -eu
-  DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
-  case "$DIR" in
-    /*) ;;
-    *) DIR="$PWD/$DIR" ;;
-  esac
-
-  settings="$DIR/settings.json"
-  links=0
-  while [ -L "$settings" ]; do
-    links=$((links + 1))
-    if [ "$links" -gt 40 ]; then
-      printf 'No se pudo resolver settings.json: demasiados symlinks.\n' >&2
-      exit 1
-    fi
-    link=$(readlink "$settings")
-    case "$link" in
-      /*) settings="$link" ;;
-      *) settings="$(dirname "$settings")/$link" ;;
-    esac
-  done
-  if [ -e "$settings" ]; then
-    [ -f "$settings" ] && [ -r "$settings" ] || {
-      printf 'No se puede leer %s como archivo regular.\n' "$settings" >&2
-      exit 1
-    }
-    merged=$(jq -s '
-  def ours:
-    (.command? // "")
-    | if type == "string" then
-        test("\\A(sh|bash) (\u0027([^\u0027]|\u0027\\\\\u0027\u0027)*/skills/ai-native-sdlc/scripts/load-intent\\.sh\u0027|\"([^\"\\\\]|\\\\.)*/skills/ai-native-sdlc/scripts/load-intent\\.sh\")\\z")
-      else false end;
-  if length != 1 or (.[0] | type) != "object" then
-    error("settings.json debe contener exactamente un objeto JSON")
-  else .[0] end
-  | if (.hooks.SessionStart? | type) == "array" then
-      .hooks.SessionStart |= map(
-        if any(.hooks[]?; ours)
-        then (.hooks |= map(select(ours | not))) | select(.hooks != [])
-        else . end)
-    else . end' "$settings")
-    tmp=$(mktemp "$(dirname "$settings")/settings.json.XXXXXX")
-    trap 'rm -f "$tmp"' 0
-    trap 'exit 1' HUP INT TERM
-    cp -p "$settings" "$tmp"
-    restore_write=no
-    if [ ! -w "$tmp" ]; then
-      chmod u+w "$tmp"
-      restore_write=yes
-    fi
-    printf '%s\n' "$merged" > "$tmp"
-    if [ "$restore_write" = yes ]; then
-      chmod u-w "$tmp"
-    fi
-    mv -f "$tmp" "$settings"
-  fi
-
-  if [ -L "$DIR/CLAUDE.md" ]; then
-    printf 'CLAUDE.md es un symlink: quitá el import en el archivo al que apunta; sed -i reemplazaría el enlace.\n' >&2
-  elif [ -f "$DIR/CLAUDE.md" ]; then
-    # install.sh writes a blank line before the import; remove both.
-    sed -E -i.bak '
-      /^$/{
-        $!N
-        /^\n@(.*\/)?AI-NATIVE-SDLC\.md$/d
-        P
-        D
-      }
-      /^@(.*\/)?AI-NATIVE-SDLC\.md$/d' "$DIR/CLAUDE.md"
-  fi
-
-  for target in "$DIR/AI-NATIVE-SDLC.md" "$DIR/skills/ai-native-sdlc"; do
-    if [ -L "$target" ]; then
-      rm "$target"
-    fi
-  done
-)
+```text
+/plugin uninstall project-supervisor@project-supervisor
 ```
 
-Si `CLAUDE.md` es un archivo regular, deja un `CLAUDE.md.bak` al lado. Los `intent/` de tus
-proyectos no se tocan. Después, abrí una sesión nueva de Claude Code.
+Para retirar las reglas, seguí las instrucciones de desinstalación de
+[Ranteck/house-rules](https://github.com/Ranteck/house-rules#uninstall) en el mismo perfil. Después, abrí
+una sesión nueva de Claude Code.
 
 ## Licencia
 

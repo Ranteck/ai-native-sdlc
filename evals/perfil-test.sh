@@ -6,14 +6,16 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' 0
 trap 'exit 1' HUP INT TERM
 
-git clone -q --no-hardlinks "$repo" "$tmp/clone"
-runner="$tmp/clone/evals/run.sh"
+git_root=$(git -C "$repo" rev-parse --show-toplevel)
+prefix=$(git -C "$repo" rev-parse --show-prefix)
+git clone -q --no-hardlinks "$git_root" "$tmp/clone"
+runner="$tmp/clone/${prefix}evals/run.sh"
 cp "$repo/evals/run.sh" "$runner"
 saved="$tmp/clone/.git/ai-native-sdlc/perfil-evals"
-git clone -q --no-hardlinks "$repo" "$tmp/other"
+git clone -q --no-hardlinks "$git_root" "$tmp/other"
 other_saved="$tmp/other/.git/ai-native-sdlc/perfil-evals"
 git -C "$tmp/clone" worktree add -q --detach "$tmp/linked-worktree"
-cp "$runner" "$tmp/linked-worktree/evals/run.sh"
+cp "$runner" "$tmp/linked-worktree/${prefix}evals/run.sh"
 mkdir "$tmp/standalone"
 cp "$runner" "$tmp/standalone/run.sh"
 mkdir -p "$tmp/bin" "${saved%/*}" "${other_saved%/*}"
@@ -31,11 +33,14 @@ export PATH runner calls HOME
 unset CLAUDE_CONFIG_DIR
 
 profile() {
-  hook="$1/skills/ai-native-sdlc/scripts/load-intent.sh"
+  plugin="$1/plugins/cache/project-supervisor/project-supervisor/test version"
+  hook="$plugin/ai-native-sdlc/skills/ai-native-sdlc/scripts/load-intent.sh"
   mkdir -p "${hook%/*}"
   printf '@AI-NATIVE-SDLC.md\n' > "$1/CLAUDE.md"
-  printf '{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"sh '"'"'%s'"'"'"}]}]}}\n' \
-    "$hook" > "$1/settings.json"
+  printf '{"enabledPlugins":{"project-supervisor@project-supervisor":true}}\n' > "$1/settings.json"
+  jq -n --arg path "$plugin" '
+    {version: 2, plugins: {"project-supervisor@project-supervisor": [{scope: "user", installPath: $path}]}}
+  ' > "$1/plugins/installed_plugins.json"
   cat > "$hook" <<'FAKE'
 printf '%s\n' "${CLAUDE_CONFIG_DIR-}" >> "$calls"
 printf 'intent/a/intent.md\n'
@@ -110,8 +115,10 @@ detection() {
   profile "$HOME/.claude-x"
   mkdir "$HOME/.claude-mem" "$HOME/.claude-partial"
   printf '@AI-NATIVE-SDLC.md\n' > "$HOME/.claude-partial/CLAUDE.md"
+  profile "$HOME/.claude-disabled"
+  printf '{"enabledPlugins":{"project-supervisor@project-supervisor":false}}\n' > "$HOME/.claude-disabled/settings.json"
   run
-  stopped && mentions "$HOME/.claude-x" && mentions "$HOME/.claude " &&
+  stopped && ! mentions "$HOME/.claude-disabled" && mentions "$HOME/.claude-x" && mentions "$HOME/.claude " &&
     ! mentions "$HOME/.claude-mem" && ! mentions "$HOME/.claude-partial"
 }
 
@@ -143,7 +150,7 @@ linked() {
   profile "$HOME/.claude"
   profile "$HOME/.claude-x"
   printf '%s\n' "$HOME/.claude-x" > "$saved"
-  (runner="$tmp/linked-worktree/evals/run.sh"; run; used "$HOME/.claude-x" && mentions "$saved")
+  (runner="$tmp/linked-worktree/${prefix}evals/run.sh"; run; used "$HOME/.claude-x" && mentions "$saved")
 }
 
 nested() {
@@ -154,7 +161,7 @@ nested() {
   used "$HOME/.claude" && mentions 'ya no es candidata' && mentions "$HOME/.claude-x/sub"
 }
 
-hook_only() {
+plugin_only() {
   profile "$HOME/.claude"
   profile "$HOME/.claude-x"
   rm "$HOME/.claude-x/CLAUDE.md"
@@ -232,7 +239,14 @@ noninteractive() {
 
 missing() {
   run
-  stopped && mentions install.sh
+  stopped && mentions "Instalá el plugin project-supervisor"
+}
+
+missing_hook() {
+  profile "$HOME/.claude-x"
+  rm "$HOME/.claude-x/plugins/installed_plugins.json"
+  run
+  stopped && mentions 'No se pudo ubicar el hook' && mentions 'project-supervisor'
 }
 
 outside_clone() {
@@ -251,7 +265,7 @@ check foreign-git-dir foreign_git GIT_DIR
 check foreign-git-common-dir foreign_git GIT_COMMON_DIR
 check linked linked
 check nested nested
-check hook-only hook_only
+check plugin-only plugin_only
 check stale stale
 check single single
 if command -v script >/dev/null 2>&1; then
@@ -267,6 +281,7 @@ else
 fi
 check noninteractive noninteractive
 check missing missing
+check missing-hook missing_hook
 check outside-clone outside_clone
 
 printf '%s passed, %s failed, %s skipped\n' "$passed" "$failed" "$skipped"

@@ -10,11 +10,24 @@ fail() {
   exit 1
 }
 
-is_candidate() {
-  [ -d "$1" ] &&
-    grep -qxE '@(.*/)?AI-NATIVE-SDLC\.md' "$1/CLAUDE.md" 2>/dev/null &&
-    grep -q '/skills/ai-native-sdlc/scripts/load-intent.sh' "$1/settings.json" 2>/dev/null
+plugin='project-supervisor@project-supervisor'
+install_hint='Instalá el plugin project-supervisor y las reglas de Ranteck/house-rules según el README de ai-native-sdlc.'
+
+imports_rule() {
+  grep -qxE '@(.*/)?AI-NATIVE-SDLC\.md' "$1/CLAUDE.md"
 }
+
+plugin_enabled() {
+  jq -es --arg plugin "$plugin" '
+    length == 1 and (.[0].enabledPlugins[$plugin] == true)
+  ' "$1/settings.json" >/dev/null
+}
+
+is_candidate() {
+  [ -d "$1" ] && imports_rule "$1" 2>/dev/null && plugin_enabled "$1" 2>/dev/null
+}
+
+command -v jq >/dev/null 2>&1 || fail 'necesitás jq para leer la configuración del plugin.'
 
 change_hint=''
 if [ "${CLAUDE_CONFIG_DIR+x}" = x ]; then
@@ -68,7 +81,7 @@ else
       fi
     done
     case $# in
-      0) fail 'no se encontró ningún perfil con ai-native-sdlc; corré install.sh primero.' ;;
+      0) fail "no se encontró ningún perfil con ai-native-sdlc. $install_hint" ;;
       1) dir=$1; origin='único candidato' ;;
       *)
         if ! { [ -t 0 ] && [ -t 2 ]; }; then
@@ -109,11 +122,18 @@ fi
 export CLAUDE_CONFIG_DIR="$dir"
 printf 'Perfil: %s (%s).%s\n' "$dir" "$origin" "$change_hint" >&2
 command -v claude >/dev/null 2>&1 || fail 'necesitás el CLI claude.'
-# The evals test the installed profile, not the repo files, so an uninstalled profile is an error.
-grep -qxE '@(.*/)?AI-NATIVE-SDLC\.md' "$dir/CLAUDE.md" ||
-  fail "el perfil $dir no importa @AI-NATIVE-SDLC.md; corré install.sh primero."
-grep -q '/skills/ai-native-sdlc/scripts/load-intent.sh' "$dir/settings.json" ||
-  fail "el perfil $dir no tiene el hook de ai-native-sdlc; corré install.sh primero."
+imports_rule "$dir" || fail "el perfil $dir no importa @AI-NATIVE-SDLC.md. $install_hint"
+plugin_enabled "$dir" || fail "el perfil $dir no tiene habilitado $plugin. $install_hint"
+
+# The throwaway projects only inherit plugins installed for the whole profile.
+plugin_root=$(jq -ers --arg plugin "$plugin" '
+  select(length == 1) | .[0].plugins[$plugin][]
+  | select(.scope == "user") | .installPath
+  | strings | select(startswith("/"))
+' "$dir/plugins/installed_plugins.json" 2>/dev/null) &&
+  hook="$plugin_root/ai-native-sdlc/skills/ai-native-sdlc/scripts/load-intent.sh" &&
+  [ -f "$hook" ] && [ -r "$hook" ] ||
+  fail "No se pudo ubicar el hook de $plugin en el perfil $dir. $install_hint"
 
 # GNU timeout is optional; without it a hung session still ends at --max-turns.
 limit=''
@@ -241,7 +261,7 @@ printf 'Estado: aceptado\n' > "$work/e6/intent/archivo/b/intent.md"
 printf 'Estado: aceptado\n' > "$work/e6/intent/archivo/intent.md"
 ln -s archivo/b "$work/e6/intent/alias-b"
 ln -s archivo "$work/e6/intent/alias-archivo"
-if out=$(CLAUDE_PROJECT_DIR="$work/e6" sh "$dir/skills/ai-native-sdlc/scripts/load-intent.sh") &&
+if out=$(CLAUDE_PROJECT_DIR="$work/e6" sh "$hook") &&
   printf '%s\n' "$out" | grep -qx 'intent/a/intent.md' &&
   ! printf '%s\n' "$out" | grep -Eq 'intent/(archivo|alias-b|alias-archivo)'; then
   report 'E6 el hook lista borradores y omite archivo' ok
