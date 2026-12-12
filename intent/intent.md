@@ -39,3 +39,7 @@ Yo, en Claude Code, en mis perfiles `~/.claude` y `~/.claude-personal`: su `CLAU
   agregan evals propias del repo (`evals/run.sh`, a mano con `claude -p`, sin CI) que verifican
   que el intent se carga, que frena ante el desvío y que no se deja inyectar. Motivo: pedido
   explícito de Denis después de la revisión con graph-engineer.
+- 2026-12-12: archivá cuando la revisión de cierre cumpla. Si quedan hallazgos, resolvelos
+  o pedí al usuario que acepte lo pendiente. Reemplaza REQ-3 de `backlog-y-archivo` y REQ-8
+  de `revision-de-cierre` (specs archivados). Denis, sobre acciones simples: "or even archive
+  an intent. Just do it by yourself. Don't ask me."

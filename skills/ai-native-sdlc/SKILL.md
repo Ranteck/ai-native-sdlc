@@ -15,7 +15,7 @@ intent/
 ├── plan.md        archivos, orden de trabajo, riesgos y cómo se prueba
 ├── avance.md      revisión de cierre contra el intent (también en <slug>/)
 ├── <slug>/        features grandes posteriores, mismo trío; no contradicen el intent raíz
-└── archivo/       features terminadas con OK del usuario, cada una en <slug>/
+└── archivo/       features terminadas, cada una en <slug>/
 ```
 
 Intent, spec y plan arrancan con `Estado: borrador`. Mostrá cada uno al usuario y pedí aprobación
@@ -141,9 +141,6 @@ Un artefacto preparado por otro agente también queda en `Estado: borrador` hast
 lo apruebe. `archivo` es un nombre reservado: si una feature nueva se llamaría así, elegí otro
 slug y decilo.
 
-- Solo el usuario confirma que una feature está terminada: los tests en verde y
-  `Estado: aceptado` no alcanzan. Sin su OK, preguntá si quiere archivarla recién después de
-  la revisión de cierre y no muevas nada.
 - Si al terminar la implementación `plan.md` no refleja lo construido, actualizalo antes de la
   revisión de cierre (o, si archivás sin revisión, en el mismo commit del archivo). Mové la
   carpeta entera a `intent/archivo/<slug>/`, incluidos intent, spec, plan, `avance.md` y anexos,
@@ -170,7 +167,7 @@ slug y decilo.
   (archivo:línea, o comando y salida observada); lo que no se pudo comprobar en lo construido va
   `no verificable`, nunca `cumple`. Vos guardás el resultado en `intent/<slug>/avance.md`
   (`intent/avance.md` en el raíz), debajo de lo anterior, y lo commiteás.
-- **Después:** si todo cumple, avisá que terminaste, mostrá la revisión y, en una feature,
-  preguntá si archivás. Si algo no cumple o no es verificable, mostralo y proponé arreglo o
-  enmienda; en una feature, preguntá por el archivo recién cuando se resuelva o el usuario acepte
-  lo que queda.
+- **Después:** si todo cumple, archivá la feature y avisá con la revisión. Para el intent raíz,
+  mostrá la revisión al avisar que terminaste. Si algo `no cumple` o es `no verificable`,
+  mostralo y proponé arreglo o enmienda. Archivá la feature cuando se resuelva o el usuario
+  acepte lo pendiente.

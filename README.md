@@ -98,10 +98,11 @@ Al terminar de implementar un intent, un agente en contexto nuevo, que recibe so
 repo (o Claude, si no puede lanzarlo), hace la revisión de cierre: contrasta lo construido con el
 Resultado esperado, las Restricciones y el Fuera de alcance, ejercita el flujo de punta a punta y
 verifica que esté finalizado. Deja una línea por punto, con evidencia, en `avance.md`; luego
-Claude avisa y, en una feature, pregunta si archiva. Si confirmás que una feature terminó y solo
-pedís archivarla, archiva sin revisión.
+Claude archiva la feature si todo cumple y te avisa. Si hay puntos que no cumplen o no se
+pueden verificar, propone un arreglo o enmienda y archiva cuando se resuelvan o aceptes lo
+pendiente. Si confirmás que una feature terminó y solo pedís archivarla, archiva sin revisión.
 
-Cuando aprobás archivar una feature terminada, Claude mueve su carpeta entera a
+Para archivar una feature terminada, Claude mueve su carpeta entera a
 `intent/archivo/<slug>/`, sin borrar intent, spec, plan ni anexos. Antes, si el plan no refleja lo
 construido, lo actualiza en el mismo commit. El intent raíz nunca se archiva. Si un pedido toca
 una feature archivada, Claude la lee y propone reabrirla; solo la devuelve al backlog con tu OK.
