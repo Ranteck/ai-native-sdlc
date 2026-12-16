@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""Mantiene intent/deuda.md: agrega ítems ordenados por prioridad y los vincula a un intent."""
+import argparse
+import sys
+from pathlib import Path
+
+TIPOS = ["código", "arquitectura", "pruebas", "dependencias", "documentación", "infraestructura"]
+TITULO = "# Deuda técnica"
+COLUMNAS = ["Prioridad", "Ítem", "Tipo", "Impacto", "Riesgo", "Esfuerzo", "Origen", "Intent"]
+SIN_INTENT = "—"
+
+
+class Salida(Exception):
+    def __init__(self, codigo, mensaje):
+        super().__init__(mensaje)
+        self.codigo = codigo
+
+
+def clave(item):
+    return " ".join(item.split()).casefold()
+
+
+def limpio(texto, nombre):
+    if "|" in texto or any(c in texto for c in "\r\n"):
+        raise Salida(2, f"{nombre} con '|' o salto de línea")
+    texto = " ".join(texto.split())
+    if not texto:
+        raise Salida(2, f"{nombre} vacío")
+    return texto
+
+
+def prioridad(imp, ries, esf):
+    return (imp + ries) * (6 - esf)
+
+
+def leer(path):
+    """Devuelve las filas como listas de 8 celdas; si alguna no se entiende, no se escribe nada."""
+    if not path.exists():
+        return []
+    filas = []
+    lineas = [l for l in path.read_text(encoding="utf-8").splitlines() if l.startswith("|")]
+    for n, linea in enumerate(lineas[2:], 1):  # las dos primeras son encabezado y separador
+        celdas = [c.strip() for c in linea.strip().strip("|").split("|")]
+        try:
+            if len(celdas) != 8:
+                raise ValueError
+            nums = [int(c) for c in celdas[3:6]]
+            if not all(1 <= v <= 5 for v in nums):
+                raise ValueError
+        except ValueError:
+            raise Salida(1, f"fila {n} ilegible") from None
+        celdas[0] = str(prioridad(*nums))  # recalcula: el archivo pudo editarse a mano
+        filas.append(celdas)
+    return filas
+
+
+def escribir(path, filas):
+    filas = sorted(filas, key=lambda f: -int(f[0]))  # estable: el empate conserva el orden de alta
+    salida = [TITULO, "", "| " + " | ".join(COLUMNAS) + " |", "|" + " --- |" * len(COLUMNAS)]
+    salida += ["| " + " | ".join(f) + " |" for f in filas]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(salida) + "\n", encoding="utf-8")
+
+
+def agregar(a):
+    item, origen = limpio(a.item, "ítem"), limpio(a.origen, "origen")
+    filas = leer(a.archivo)
+    if any(clave(f[1]) == clave(item) for f in filas):
+        print("repetido")
+        return
+    filas.append([str(prioridad(a.impacto, a.riesgo, a.esfuerzo)), item, a.tipo,
+                  str(a.impacto), str(a.riesgo), str(a.esfuerzo), origen, SIN_INTENT])
+    escribir(a.archivo, filas)
+    print("agregado")
+
+
+def vincular(a):
+    intent = limpio(a.intent, "intent")
+    filas = leer(a.archivo)
+    destino = [f for f in filas if clave(f[1]) == clave(a.item)]
+    if not destino:
+        raise Salida(1, "ítem inexistente")
+    destino[0][7] = intent
+    escribir(a.archivo, filas)
+    print("vinculado")
+
+
+def rango(valor):
+    n = int(valor)
+    if not 1 <= n <= 5:
+        raise argparse.ArgumentTypeError("debe estar entre 1 y 5")
+    return n
+
+
+def main():
+    p = argparse.ArgumentParser(prog="deuda")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    ag = sub.add_parser("agregar")
+    ag.add_argument("--archivo", type=Path, required=True)
+    ag.add_argument("--tipo", choices=TIPOS, required=True)
+    for campo in ("impacto", "riesgo", "esfuerzo"):
+        ag.add_argument(f"--{campo}", type=rango, required=True)
+    ag.add_argument("--origen", required=True)
+    ag.add_argument("--item", required=True)
+    ag.set_defaults(fn=agregar)
+    vi = sub.add_parser("vincular")
+    vi.add_argument("--archivo", type=Path, required=True)
+    vi.add_argument("--item", required=True)
+    vi.add_argument("--intent", required=True)
+    vi.set_defaults(fn=vincular)
+    args = p.parse_args()
+    try:
+        args.fn(args)
+    except Salida as e:
+        print(f"deuda: {e}", file=sys.stderr)
+        sys.exit(e.codigo)
+
+
+main()
