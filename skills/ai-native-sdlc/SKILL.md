@@ -137,8 +137,8 @@ Cómo deshacer: <pasos exactos>
 
 Cuando el spec o el repo no resuelven una decisión cara de revertir (límites entre componentes,
 contratos, modelos de datos, tecnología nueva), registrala en
-`intent/<slug>/decisiones/<n>-<tema>.md` desde `assets/decision.md`. «Enfoques» del spec remite
-a ese registro en vez de repetirla.
+`intent/<slug>/decisiones/<n>-<tema>.md` desde `assets/decision.md`. «Enfoques» del spec, si lo tiene,
+remite a ese registro en vez de repetirla.
 
 ## Guarda contra el desvío
 
@@ -162,7 +162,8 @@ slug y decilo.
   revisión de cierre (o, si archivás sin revisión, en el mismo commit del archivo). Mové la
   carpeta entera a `intent/archivo/<slug>/`, incluidos intent, spec, plan, `avance.md` y anexos,
   sin borrar nada. El `intent/intent.md` raíz nunca se archiva; borrar requiere otro OK.
-- Antes de archivar, hacé los pasos de `Después del merge:` del plan y su `Comprobación:`, y
+- Después del merge y antes de archivar (en el intent raíz, antes de avisar que terminaste), hacé
+  los pasos de `Después del merge:` del plan y su `Comprobación:`, y
   anotalos en `avance.md`. Ante la `Señal para volver atrás:`, deshacé según el plan, anotalo y
   preguntá antes de cerrar.
 - Si un pedido toca una feature archivada, leé `intent/archivo/<slug>/` para contrastarlo.
