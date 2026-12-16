@@ -190,8 +190,10 @@ slug y decilo.
 - **Deuda:** el revisor agrega una línea por ítem que quede pendiente,
   `deuda · <tipo> · impacto <n> · riesgo <n> · esfuerzo <n> · <ítem>`, con tipo `código`,
   `arquitectura`, `pruebas`, `dependencias`, `documentación` o `infraestructura` y escala de 1 a 5.
-  Quien guarda `avance.md` las suma con `scripts/deuda agregar --archivo intent/deuda.md …`. Un
-  ítem se vuelve intent solo si el usuario lo elige; entonces `scripts/deuda vincular`.
+  Quien guarda `avance.md` las suma con `python3 <carpeta de esta skill>/scripts/deuda agregar
+  --archivo intent/deuda.md …`. Un
+  ítem se vuelve intent solo si el usuario lo elige; entonces
+  `python3 <carpeta de esta skill>/scripts/deuda vincular`.
 - **Causa:** debajo de cada falla anotada en `avance.md` va
   `causa: <qué la produjo> · cambio: <qué cambiamos para que no se repita>`; si la causa pide
   trabajo, también va a la deuda.
