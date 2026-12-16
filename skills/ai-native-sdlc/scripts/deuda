@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Mantiene intent/deuda.md: agrega ítems ordenados por prioridad y los vincula a un intent."""
 import argparse
+import re
 import sys
+import unicodedata
 from pathlib import Path
 
 TIPOS = ["código", "arquitectura", "pruebas", "dependencias", "documentación", "infraestructura"]
@@ -17,7 +19,7 @@ class Salida(Exception):
 
 
 def clave(item):
-    return " ".join(item.split()).casefold()
+    return " ".join(unicodedata.normalize("NFKC", item).split()).casefold()
 
 
 def limpio(texto, nombre):
@@ -33,16 +35,21 @@ def prioridad(imp, ries, esf):
     return (imp + ries) * (6 - esf)
 
 
+def separador(celdas):
+    return all(re.fullmatch(r":?-+:?", c) for c in celdas)
+
+
 def leer(path):
-    """Devuelve las filas como listas de 8 celdas; si alguna no se entiende, no se escribe nada."""
+    """Devuelve (líneas del archivo, {índice de línea: celdas de 8}); si una fila no se entiende, no se escribe nada."""
     if not path.exists():
-        return []
-    filas = []
-    for n, linea in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):  # n = línea del archivo
-        if not linea.startswith("|"):
+        return [], {}
+    lineas = path.read_text(encoding="utf-8").splitlines()
+    filas = {}
+    for i, linea in enumerate(lineas):
+        if not linea.strip().startswith("|"):
             continue
         celdas = [c.strip() for c in linea.strip().strip("|").split("|")]
-        if celdas[0] in ("Prioridad", "---"):  # encabezado y separador
+        if celdas[0] == "Prioridad" or separador(celdas):  # encabezado y separador
             continue
         try:
             if len(celdas) != 8:
@@ -51,40 +58,53 @@ def leer(path):
             if not all(1 <= v <= 5 for v in nums):
                 raise ValueError
         except ValueError:
-            raise Salida(1, f"fila {n} ilegible") from None
+            raise Salida(1, f"fila {i + 1} ilegible") from None
         celdas[0] = str(prioridad(*nums))  # recalcula: el archivo pudo editarse a mano
-        filas.append(celdas)
-    return filas
+        celdas[3:6] = map(str, nums)
+        filas[i] = celdas
+    return lineas, filas
 
 
-def escribir(path, filas):
+def escribir(path, lineas, datos, filas):
+    """Reemplaza solo las filas de datos (índices `datos`); el resto del texto se conserva."""
     filas = sorted(filas, key=lambda f: -int(f[0]))  # estable: el empate conserva el orden de alta
-    salida = [TITULO, "", "| " + " | ".join(COLUMNAS) + " |", "|" + " --- |" * len(COLUMNAS)]
-    salida += ["| " + " | ".join(f) + " |" for f in filas]
+    nuevas = ["| " + " | ".join(f) + " |" for f in filas]
+    tabla = [i for i, l in enumerate(lineas) if l.strip().startswith("|")]
+    if tabla:
+        pos = min(datos, default=tabla[-1] + 1)  # las líneas previas a la primera fila de datos no se tocan
+        resto = [l for i, l in enumerate(lineas) if i not in datos]
+        salida = resto[:pos] + nuevas + resto[pos:]
+    else:
+        encabezado = ["| " + " | ".join(COLUMNAS) + " |", "|" + " --- |" * len(COLUMNAS)]
+        salida = lineas + [""] * (bool(lineas) and lineas[-1].strip() != "") + encabezado + nuevas
+        if not lineas:
+            salida = [TITULO, ""] + salida
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(salida) + "\n", encoding="utf-8")
 
 
 def agregar(a):
     item, origen = limpio(a.item, "ítem"), limpio(a.origen, "origen")
-    filas = leer(a.archivo)
+    lineas, indices = leer(a.archivo)
+    filas = list(indices.values())
     if any(clave(f[1]) == clave(item) for f in filas):
         print("repetido")
         return
     filas.append([str(prioridad(a.impacto, a.riesgo, a.esfuerzo)), item, a.tipo,
                   str(a.impacto), str(a.riesgo), str(a.esfuerzo), origen, SIN_INTENT])
-    escribir(a.archivo, filas)
+    escribir(a.archivo, lineas, set(indices), filas)
     print("agregado")
 
 
 def vincular(a):
     intent = limpio(a.intent, "intent")
-    filas = leer(a.archivo)
+    lineas, indices = leer(a.archivo)
+    filas = list(indices.values())
     destino = [f for f in filas if clave(f[1]) == clave(a.item)]
     if not destino:
         raise Salida(1, "ítem inexistente")
     destino[0][7] = intent
-    escribir(a.archivo, filas)
+    escribir(a.archivo, lineas, set(indices), filas)
     print("vinculado")
 
 
