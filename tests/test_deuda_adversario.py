@@ -1,3 +1,5 @@
+import ast
+import itertools
 import subprocess
 import sys
 import tempfile
@@ -11,6 +13,7 @@ HEADER = (
     "| Prioridad | Ítem | Tipo | Impacto | Riesgo | Esfuerzo | Origen | Intent |\n"
     "| --- | --- | --- | --- | --- | --- | --- | --- |\n"
 )
+ESTADO = Path(__file__).resolve().parents[2] / "supervisar/skills/supervisar/scripts/estado"
 ROW = "| 9 | Uno | código | 1 | 2 | 3 | intent/x/ | — |\n"
 
 
@@ -47,3 +50,54 @@ class DeudaAdversarioTest(unittest.TestCase):
         encabezado = HEADER.replace("| --- | --- |", "|:---|:---:|", 1)
         resultado, _ = self.agregar(encabezado + ROW)
         self.assertEqual(resultado.returncode, 0, resultado.stderr)
+
+
+def cargar_debt():
+    # `estado` no se puede importar (ejecuta main): se extrae solo la función.
+    fuente = ESTADO.read_text(encoding="utf-8")
+    nodo = next(n for n in ast.parse(fuente).body if isinstance(n, ast.FunctionDef) and n.name == "debt")
+    espacio = {"Path": Path, "unicodedata": unicodedata}
+    exec(ast.get_source_segment(fuente, nodo), espacio)
+    return espacio["debt"]
+
+
+def fila(prio, item, imp="1", intent="—", ries="1", esf="1"):
+    return f"| {prio} | {item} | código | {imp} | {ries} | {esf} | intent/x/ | {intent} |\n"
+
+
+class LecturaCompartidaTest(unittest.TestCase):
+    """`deuda` y `estado` leen el mismo deuda.md: deben coincidir en válido/ilegible y en los ítems abiertos."""
+
+    CASOS = {
+        "superindice": HEADER + fila("²", "a"),
+        "fullwidth": HEADER + fila("5", "a", imp="３"),
+        "sangria": HEADER + " " + fila("5", "a"),
+        "alineacion": HEADER.replace("| --- | --- |", "|:---|:---:|", 1) + fila("5", "a"),
+        "prioridad_mucho": HEADER + fila("mucho", "a"),
+        "repetida": HEADER + fila("5", "Café") + fila("5", "  CAFÉ "),
+        "intent_vacio": HEADER + fila("5", "a", intent=""),
+        "otra_tabla_debajo": HEADER + fila("5", "a") + "\nNota\n| x | y |\n| - | - |\n| roto | fila |\n",
+        "sin_encabezado": "| 5 | a | código | 1 | 1 | 1 | intent/x/ | — |\n",
+    }
+
+    def test_misma_decision_e_items(self):
+        for nombre, texto in self.CASOS.items():
+            with self.subTest(nombre), tempfile.TemporaryDirectory() as tmp:
+                raiz = Path(tmp)
+                (raiz / "intent").mkdir()
+                archivo = raiz / "intent/deuda.md"
+                archivo.write_text(texto, encoding="utf-8")
+                estado = cargar_debt()(raiz)
+                r = subprocess.run(
+                    [sys.executable, str(SCRIPT), "agregar", "--archivo", str(archivo), "--tipo", "código",
+                     "--impacto", "1", "--riesgo", "1", "--esfuerzo", "1", "--origen", "o", "--item", "nuevo"],
+                    capture_output=True, text=True)
+                self.assertEqual(r.returncode == 1, bool(estado["invalid"]), (r.stderr, estado))
+                if r.returncode == 0:
+                    bloque = list(itertools.takewhile(lambda l: l.strip().startswith("|"),
+                                                      archivo.read_text(encoding="utf-8").splitlines()[3:]))
+                    abiertos = [[c.strip() for c in l.strip().strip("|").split("|")] for l in bloque[1:]]
+                    deuda = {f[1] for f in abiertos if f[7] == "—" and f[1] != "nuevo"}
+                    self.assertEqual(deuda, {fila_["item"] for fila_ in estado["top"]})
+                else:
+                    self.assertEqual(archivo.read_text(encoding="utf-8"), texto)

@@ -73,6 +73,55 @@ class DeudaTest(unittest.TestCase):
             self.assertEqual(r.returncode, 2, item)
         self.assertFalse(self.archivo.exists())
 
+    def vincular(self, item, intent):
+        return self.run_deuda("vincular", "--archivo", str(self.archivo), "--item", item, "--intent", intent)
+
+    def test_origen_e_intent_rechazan_barra_y_salto(self):
+        self.agregar("algo")
+        antes = self.archivo.read_text()
+        for malo in ("a | b", "a\nb"):
+            self.assertEqual(self.agregar("otro", origen=malo).returncode, 2, malo)
+            self.assertEqual(self.vincular("algo", malo).returncode, 2, malo)
+            self.assertEqual(self.vincular(malo, "intent/y/").returncode, 2, malo)
+        self.assertEqual(self.archivo.read_text(), antes)
+
+    def test_desempate_conserva_orden_de_alta(self):
+        for item in ("uno", "dos", "tres"):
+            self.agregar(item, 2, 2, 2)
+        self.agregar("cuatro", 1, 1, 1)
+        self.assertEqual([f[1] for f in self.items()], ["uno", "dos", "tres", "cuatro"])
+        self.agregar("cinco", 2, 2, 2)
+        self.assertEqual([f[1] for f in self.items()], ["uno", "dos", "tres", "cinco", "cuatro"])
+
+    def test_fila_nueva_queda_dentro_de_la_tabla_antes_de_la_nota(self):
+        self.archivo.write_text(HEADER + row(8, "uno", 1, 1, 1) + "\nNota final\n")
+        self.assertEqual(self.agregar("dos", 5, 5, 1).returncode, 0)
+        lineas = self.archivo.read_text().splitlines()
+        self.assertEqual([l.split("|")[2].strip() for l in lineas[4:6]], ["dos", "uno"])
+        self.assertEqual(lineas[6:], ["", "Nota final"])
+
+    def test_archivo_con_texto_sin_tabla(self):
+        self.archivo.write_text("# Deuda técnica\n\nTodavía nada.\n")
+        self.assertEqual(self.agregar("uno").returncode, 0)
+        texto = self.archivo.read_text()
+        self.assertTrue(texto.startswith("# Deuda técnica\n\nTodavía nada.\n\n| Prioridad"))
+        self.assertEqual(sum("| uno |" in l for l in texto.splitlines()), 1)
+
+    def test_fila_repetida_no_escribe(self):
+        self.archivo.write_text(HEADER + row(8, "uno") + row(8, " UNO"))
+        antes = self.archivo.read_text()
+        r = self.agregar("otro")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("fila 6 repetida", r.stderr)
+        self.assertEqual(self.archivo.read_text(), antes)
+
+    def test_archivo_no_utf8_sale_1_sin_traceback(self):
+        self.archivo.write_bytes("| Ítem |\n".encode("latin-1"))
+        r = self.agregar("otro")
+        self.assertEqual(r.returncode, 1)
+        self.assertNotIn("Traceback", r.stderr)
+        self.assertEqual(len(r.stderr.strip().splitlines()), 1)
+
     def test_fila_ilegible_no_escribe(self):
         self.archivo.write_text(HEADER + row(10, "ok") + "| roto | solo dos |\n")
         antes = self.archivo.read_text()

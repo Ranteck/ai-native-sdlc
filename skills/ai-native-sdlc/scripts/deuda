@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Mantiene intent/deuda.md: agrega ítems ordenados por prioridad y los vincula a un intent."""
 import argparse
+import os
 import re
+import shutil
 import sys
+import tempfile
 import unicodedata
 from pathlib import Path
 
@@ -40,38 +43,53 @@ def separador(celdas):
 
 
 def leer(path):
-    """Devuelve (líneas del archivo, {índice de línea: celdas de 8}); si una fila no se entiende, no se escribe nada."""
+    """Devuelve (líneas, {índice de línea: celdas de 8}, fin de la tabla o None).
+
+    La tabla es el bloque contiguo de líneas con `|` desde el encabezado `Prioridad`; `estado` lee igual.
+    Si una fila no se entiende o está repetida, no se escribe nada."""
     if not path.exists():
-        return [], {}
+        return [], {}, None
     lineas = path.read_text(encoding="utf-8").splitlines()
-    filas = {}
+    filas, vistas, fin = {}, set(), None
     for i, linea in enumerate(lineas):
         if not linea.strip().startswith("|"):
+            if fin is not None:
+                break
             continue
         celdas = [c.strip() for c in linea.strip().strip("|").split("|")]
-        if celdas[0] == "Prioridad" or separador(celdas):  # encabezado y separador
+        if celdas[0] == "Prioridad":
+            fin = i + 1
+        elif fin is None:
             continue
-        try:
-            if len(celdas) != 8:
-                raise ValueError
-            nums = [int(c) for c in celdas[3:6]]
-            if not all(1 <= v <= 5 for v in nums):
-                raise ValueError
-        except ValueError:
-            raise Salida(1, f"fila {i + 1} ilegible") from None
-        celdas[0] = str(prioridad(*nums))  # recalcula: el archivo pudo editarse a mano
-        celdas[3:6] = map(str, nums)
-        filas[i] = celdas
-    return lineas, filas
+        elif separador(celdas):
+            fin = i + 1
+        else:
+            try:
+                if len(celdas) != 8:
+                    raise ValueError
+                int(celdas[0])  # la prioridad escrita debe ser un número aunque se recalcule
+                nums = [int(c) for c in celdas[3:6]]
+                if not all(1 <= v <= 5 for v in nums):
+                    raise ValueError
+            except ValueError:
+                raise Salida(1, f"fila {i + 1} ilegible") from None
+            if clave(celdas[1]) in vistas:
+                raise Salida(1, f"fila {i + 1} repetida")
+            vistas.add(clave(celdas[1]))
+            celdas[0] = str(prioridad(*nums))  # recalcula: el archivo pudo editarse a mano
+            celdas[3:6] = map(str, nums)
+            celdas[7] = celdas[7] or SIN_INTENT
+            filas[i] = celdas
+            fin = i + 1
+    return lineas, filas, fin
 
 
-def escribir(path, lineas, datos, filas):
-    """Reemplaza solo las filas de datos (índices `datos`); el resto del texto se conserva."""
+def escribir(path, lineas, datos, filas, fin):
+    """Reemplaza las filas de datos de la tabla (índices `datos`); lo que está antes y después de ella se conserva."""
     filas = sorted(filas, key=lambda f: -int(f[0]))  # estable: el empate conserva el orden de alta
     nuevas = ["| " + " | ".join(f) + " |" for f in filas]
-    tabla = [i for i, l in enumerate(lineas) if l.strip().startswith("|")]
-    if tabla:
-        pos = min(datos, default=tabla[-1] + 1)  # las líneas previas a la primera fila de datos no se tocan
+    if fin is not None:
+        pos = min(datos, default=fin)  # encabezado y separador quedan antes de las filas
         resto = [l for i, l in enumerate(lineas) if i not in datos]
         salida = resto[:pos] + nuevas + resto[pos:]
     else:
@@ -80,31 +98,42 @@ def escribir(path, lineas, datos, filas):
         if not lineas:
             salida = [TITULO, ""] + salida
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(salida) + "\n", encoding="utf-8")
+    fd, temporal = tempfile.mkstemp(dir=path.parent, prefix=".deuda-")  # mismo directorio: os.replace es atómico
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write("\n".join(salida) + "\n")
+        if path.exists():
+            shutil.copymode(path, temporal)
+        else:
+            os.chmod(temporal, 0o644)
+        os.replace(temporal, path)
+    except BaseException:
+        os.unlink(temporal)
+        raise
 
 
 def agregar(a):
     item, origen = limpio(a.item, "ítem"), limpio(a.origen, "origen")
-    lineas, indices = leer(a.archivo)
+    lineas, indices, fin = leer(a.archivo)
     filas = list(indices.values())
     if any(clave(f[1]) == clave(item) for f in filas):
         print("repetido")
         return
     filas.append([str(prioridad(a.impacto, a.riesgo, a.esfuerzo)), item, a.tipo,
                   str(a.impacto), str(a.riesgo), str(a.esfuerzo), origen, SIN_INTENT])
-    escribir(a.archivo, lineas, set(indices), filas)
+    escribir(a.archivo, lineas, set(indices), filas, fin)
     print("agregado")
 
 
 def vincular(a):
-    intent = limpio(a.intent, "intent")
-    lineas, indices = leer(a.archivo)
+    item, intent = limpio(a.item, "ítem"), limpio(a.intent, "intent")
+    lineas, indices, fin = leer(a.archivo)
     filas = list(indices.values())
-    destino = [f for f in filas if clave(f[1]) == clave(a.item)]
+    destino = [f for f in filas if clave(f[1]) == clave(item)]
     if not destino:
         raise Salida(1, "ítem inexistente")
     destino[0][7] = intent
-    escribir(a.archivo, lineas, set(indices), filas)
+    escribir(a.archivo, lineas, set(indices), filas, fin)
     print("vinculado")
 
 
@@ -134,6 +163,9 @@ def main():
     args = p.parse_args()
     try:
         args.fn(args)
+    except (OSError, UnicodeError) as e:
+        print(f"deuda: no se pudo leer o escribir el archivo ({type(e).__name__})", file=sys.stderr)
+        sys.exit(1)
     except Salida as e:
         print(f"deuda: {e}", file=sys.stderr)
         sys.exit(e.codigo)
