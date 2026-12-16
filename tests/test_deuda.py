@@ -78,7 +78,7 @@ class DeudaTest(unittest.TestCase):
         antes = self.archivo.read_text()
         r = self.agregar("nuevo")
         self.assertEqual(r.returncode, 1)
-        self.assertIn("fila 2 ilegible", r.stderr)
+        self.assertIn("fila 6 ilegible", r.stderr)
         self.assertEqual(self.archivo.read_text(), antes)
 
     def test_reordena_archivo_desordenado(self):

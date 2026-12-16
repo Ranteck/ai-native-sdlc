@@ -38,9 +38,12 @@ def leer(path):
     if not path.exists():
         return []
     filas = []
-    lineas = [l for l in path.read_text(encoding="utf-8").splitlines() if l.startswith("|")]
-    for n, linea in enumerate(lineas[2:], 1):  # las dos primeras son encabezado y separador
+    for n, linea in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):  # n = línea del archivo
+        if not linea.startswith("|"):
+            continue
         celdas = [c.strip() for c in linea.strip().strip("|").split("|")]
+        if celdas[0] in ("Prioridad", "---"):  # encabezado y separador
+            continue
         try:
             if len(celdas) != 8:
                 raise ValueError
