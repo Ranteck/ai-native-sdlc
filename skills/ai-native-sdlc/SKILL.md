@@ -96,7 +96,7 @@ Sale de un spec aceptado, antes de tocar código. Usá como máximo 750 palabras
 Verificá qué archivos existen antes de nombrarlos; diferenciá los que vas a crear y nunca inventes
 archivos existentes. Conservá archivos, orden de trabajo, riesgos y prueba.
 La tabla "Tests a escribir" vincula cada test con los REQ que cubre: todo REQ MUST necesita al
-menos un test. La señal se fija antes de entregar, y todo lo de `Antes de la prueba final:` tiene que poder
+menos un test. `Señal para volver atrás:` se fija antes de entregar, y todo lo de `Antes de la prueba final:` tiene que poder
 comprobarse en el commit; lo que cambia la máquina va en `Después del merge:`.
 Si writing-plans produce el plan, manda su formato, incluidos los detalles que
 pida, y se guarda acá; el plan igual debe llevar la trazabilidad REQ → test y la aprobación
@@ -192,9 +192,10 @@ slug y decilo.
   `deuda · <tipo> · impacto <n> · riesgo <n> · esfuerzo <n> · <ítem>`, con tipo `código`,
   `arquitectura`, `pruebas`, `dependencias`, `documentación` o `infraestructura` y escala de 1 a 5.
   Quien guarda `avance.md` las suma con `python3 <carpeta de esta skill>/scripts/deuda agregar
-  --archivo intent/deuda.md …`. Un
-  ítem se vuelve intent solo si el usuario lo elige; entonces
-  `python3 <carpeta de esta skill>/scripts/deuda vincular`.
+  --archivo intent/deuda.md --item "<ítem>" --tipo <tipo> --impacto <n> --riesgo <n> --esfuerzo <n>
+  --origen intent/<slug>/`. Un ítem se vuelve intent solo si el usuario lo elige; entonces
+  `python3 <carpeta de esta skill>/scripts/deuda vincular --archivo intent/deuda.md --item "<ítem>"
+  --intent intent/<slug>/intent.md`.
 - **Causa:** debajo de cada falla anotada en `avance.md` va
   `causa: <qué la produjo> · cambio: <qué cambiamos para que no se repita>`; si la causa pide
   trabajo, también va a la deuda.
