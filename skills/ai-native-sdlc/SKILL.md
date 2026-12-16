@@ -96,7 +96,9 @@ Sale de un spec aceptado, antes de tocar código. Usá como máximo 750 palabras
 Verificá qué archivos existen antes de nombrarlos; diferenciá los que vas a crear y nunca inventes
 archivos existentes. Conservá archivos, orden de trabajo, riesgos y prueba.
 La tabla "Tests a escribir" vincula cada test con los REQ que cubre: todo REQ MUST necesita al
-menos un test. Si writing-plans produce el plan, manda su formato, incluidos los detalles que
+menos un test. La señal se fija antes de entregar, y todo lo de `Antes de la prueba final:` tiene que poder
+comprobarse en el commit; lo que cambia la máquina va en `Después del merge:`.
+Si writing-plans produce el plan, manda su formato, incluidos los detalles que
 pida, y se guarda acá; el plan igual debe llevar la trazabilidad REQ → test y la aprobación
 explícita del usuario antes de implementar.
 
@@ -119,9 +121,24 @@ Estado: borrador
 ## Riesgos
 <qué se puede romper>
 
+## Entrega y vuelta atrás
+Antes de la prueba final: <pasos que se comprueban en el commit>
+Después del merge: <pasos sobre lo que cambia la máquina>
+Comprobación: <qué observar para dar cada paso por bueno>
+Señal para volver atrás: <qué observación obliga a deshacer>
+Cómo deshacer: <pasos exactos>
+<o una sola línea `No aplica: <motivo>`>
+
 ## Prueba
 <comandos, tests y chequeos manuales; qué resultado demuestra cada REQ>
 ```
+
+## Registrar decisiones
+
+Cuando el spec o el repo no resuelven una decisión cara de revertir (límites entre componentes,
+contratos, modelos de datos, tecnología nueva), registrala en
+`intent/<slug>/decisiones/<n>-<tema>.md` desde `assets/decision.md`. «Enfoques» del spec remite
+a ese registro en vez de repetirla.
 
 ## Guarda contra el desvío
 
@@ -145,6 +162,9 @@ slug y decilo.
   revisión de cierre (o, si archivás sin revisión, en el mismo commit del archivo). Mové la
   carpeta entera a `intent/archivo/<slug>/`, incluidos intent, spec, plan, `avance.md` y anexos,
   sin borrar nada. El `intent/intent.md` raíz nunca se archiva; borrar requiere otro OK.
+- Antes de archivar, hacé los pasos de `Después del merge:` del plan y su `Comprobación:`, y
+  anotalos en `avance.md`. Ante la `Señal para volver atrás:`, deshacé según el plan, anotalo y
+  preguntá antes de cerrar.
 - Si un pedido toca una feature archivada, leé `intent/archivo/<slug>/` para contrastarlo.
   Si hay que modificarla, proponé reabrirla y devolvela a `intent/<slug>/` solo con OK del usuario.
 - Para migrar un proyecto existente, proponé las candidatas y archivá solo el conjunto que
@@ -167,6 +187,14 @@ slug y decilo.
   (archivo:línea, o comando y salida observada); lo que no se pudo comprobar en lo construido va
   `no verificable`, nunca `cumple`. Vos guardás el resultado en `intent/<slug>/avance.md`
   (`intent/avance.md` en el raíz), debajo de lo anterior, y lo commiteás.
+- **Deuda:** el revisor agrega una línea por ítem que quede pendiente,
+  `deuda · <tipo> · impacto <n> · riesgo <n> · esfuerzo <n> · <ítem>`, con tipo `código`,
+  `arquitectura`, `pruebas`, `dependencias`, `documentación` o `infraestructura` y escala de 1 a 5.
+  Quien guarda `avance.md` las suma con `scripts/deuda agregar --archivo intent/deuda.md …`. Un
+  ítem se vuelve intent solo si el usuario lo elige; entonces `scripts/deuda vincular`.
+- **Causa:** debajo de cada falla anotada en `avance.md` va
+  `causa: <qué la produjo> · cambio: <qué cambiamos para que no se repita>`; si la causa pide
+  trabajo, también va a la deuda.
 - **Después:** si todo cumple, archivá la feature y avisá con la revisión. Para el intent raíz,
   mostrá la revisión al avisar que terminaste. Si algo `no cumple` o es `no verificable`,
   mostralo y proponé arreglo o enmienda. Archivá la feature cuando se resuelva o el usuario
