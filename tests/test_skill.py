@@ -13,6 +13,17 @@ class SkillTest(unittest.TestCase):
                       "Señal para volver atrás:", "Cómo deshacer:", "No aplica:"):
             self.assertIn(linea, plan)
 
+    def test_intent_pide_medida_y_marca_preguntas_previas_al_spec(self):
+        intent = SKILL.split("## Escribir intent.md", 1)[1].split("## Escribir spec.md", 1)[0]
+        self.assertIn("el umbral y cuándo se mira", intent)
+        self.assertIn("marcá lo que hay que responder antes del spec", intent)
+
+    def test_spec_exige_preguntas_resueltas_y_criterio_por_req(self):
+        spec = SKILL.split("## Escribir spec.md", 1)[1].split("## Escribir plan.md", 1)[0]
+        self.assertIn("con respuesta a las preguntas que marca como previas al spec", spec)
+        self.assertIn("las demás se responden en el spec o pasan a Concerns", spec)
+        self.assertIn("Cada REQ lleva al menos un criterio de aceptación observable", spec)
+
     def test_decision_tiene_los_campos(self):
         decision = (SKILL_DIR / "assets" / "decision.md").read_text(encoding="utf-8")
         for campo in ("Contexto", "Opciones", "Pros", "Contras", "Elegida", "por qué",

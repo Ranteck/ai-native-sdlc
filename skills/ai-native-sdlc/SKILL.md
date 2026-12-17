@@ -42,7 +42,7 @@ Autor: <nombre> · Estado: borrador · Fecha: <AAAA-MM-DD>
 <qué no se puede hacer hoy y a quién le cuesta>
 
 ## Resultado esperado
-<cómo se ve "mejor", observable por un usuario>
+<cómo se ve "mejor", observable por un usuario; si se puede medir, con qué, el umbral y cuándo se mira>
 
 ## Usuarios y sistemas afectados
 <quién y qué toca>
@@ -54,7 +54,7 @@ Autor: <nombre> · Estado: borrador · Fecha: <AAAA-MM-DD>
 <lo que este proyecto NO es ni va a hacer>
 
 ## Preguntas abiertas
-<lo que todavía no se sabe>
+<lo que todavía no se sabe; marcá lo que hay que responder antes del spec>
 
 ## Cambios
 <AAAA-MM-DD: qué cambió y por qué, con aprobación explícita del usuario>
@@ -62,13 +62,16 @@ Autor: <nombre> · Estado: borrador · Fecha: <AAAA-MM-DD>
 
 ## Escribir spec.md
 
-Sale de un `intent.md` aceptado. Describí qué debe pasar, no cómo implementarlo: sin archivos,
-estructura de código ni arquitectura. Usá como máximo 650 palabras y conservá Concerns.
+Sale de un `intent.md` aceptado, con respuesta a las preguntas que marca como previas al spec;
+las demás se responden en el spec o pasan a Concerns. Describí qué debe pasar, no cómo
+implementarlo: sin archivos, estructura de código ni arquitectura. Usá como máximo 650 palabras y conservá Concerns.
 Numerá los requisitos como `REQ-n` con MUST (obligatorio), SHOULD (recomendado) o MAY (opcional).
 Cada REQ debe citar de dónde sale en el intent; si no sale de ahí, no lo incluyas: preguntá si
 corresponde enmendar el intent. Cada capacidad lleva al menos un escenario GIVEN/WHEN/THEN.
+Cada REQ lleva al menos un criterio de aceptación observable; un escenario puede cubrir varios REQ
+si su THEN permite comprobar cada uno.
 Si viene de brainstorming, guardá su spec acá, respetando su formato y puertas de aprobación,
-y agregá la trazabilidad de cada REQ al intent.
+y agregá la trazabilidad de cada REQ al intent y su criterio de aceptación.
 
 ```markdown
 # Spec: <nombre> (desde intent.md <fecha>)

@@ -26,7 +26,9 @@ Yo, en Claude Code, en mis perfiles `~/.claude` y `~/.claude-personal`: su `CLAU
 
 ## Fuera de alcance
 - Etapas Test, Deploy y Maintain del playbook para mis proyectos (evals en CI, `REVIEW.md`,
-  production gate, `bands.yaml`). Las evals propias de este repo sí están dentro.
+  production gate, `bands.yaml`), salvo la entrega y la deuda que la skill ya trae y las skills de
+  prueba, deploy e incidentes que indica mi `CLAUDE.md`, de las que esta skill no depende. Las evals
+  propias de este repo sí están dentro.
 - Hooks que bloqueen ediciones: el freno al desvío es por regla, no determinista.
 - Soporte para Codex.
 - Publicar en un marketplace de plugins.
@@ -43,3 +45,9 @@ Yo, en Claude Code, en mis perfiles `~/.claude` y `~/.claude-personal`: su `CLAU
   o pedí al usuario que acepte lo pendiente. Reemplaza REQ-3 de `backlog-y-archivo` y REQ-8
   de `revision-de-cierre` (specs archivados). Denis, sobre acciones simples: "or even archive
   an intent. Just do it by yourself. Don't ask me."
+- 2026-12-17: Fuera de alcance deja entrar la entrega y la deuda (sumadas por
+  `intent/archivo/ingenieria/` del monorepo) y el uso personal de los plugins `product-management` y
+  `engineering` en prueba, deploy e incidentes. Motivo: pedido de Denis de integrarlos al proceso
+  (`intent/consulta-fable-plugins-anthropic.md`). Denis, al pedir que se aplique sin esperar a Gemini:
+  "Revisá los cambios y pues ya, total, hasta el domingo falta un montón. Si hay algo malo, haces un
+  rollback y chao."
