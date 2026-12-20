@@ -1,5 +1,5 @@
 # <n>. <tema>
-Estado: propuesta | aceptada | reemplazada por <n> · Fecha: <AAAA-MM-DD>
+Estado: propuesta | aceptada | reemplazada por <n> | revertida por Denis · <fecha> · <msg_id o pestaña> · Fecha: <AAAA-MM-DD> · Firmó: orquestador | Denis
 
 ## Contexto
 <qué hay que decidir y qué restricciones lo condicionan>
@@ -10,9 +10,13 @@ Estado: propuesta | aceptada | reemplazada por <n> · Fecha: <AAAA-MM-DD>
 
 ## Elegida y por qué
 <opción y razón>
+Sin verificar: <qué quedó sin verificar, o ninguno>
 
 ## Consecuencias
 <qué cambia, qué queda más difícil y qué se revisa si cambia el contexto>
+
+## Cómo revertirla
+<pasos exactos para deshacer esta decisión>
 
 ## Quién decidió
 <persona o agente, y en qué fuente aprobó el usuario si corresponde>
