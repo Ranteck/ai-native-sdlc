@@ -21,7 +21,8 @@ intent/
 Antes de cada etapa, consultá `python3 <ruta absoluta de supervisar/scripts/nivel>` si la skill
 supervisar está instalada. En segundo plano, usá su `assets/segundo-plano.md` para la tanda,
 firmas, decisiones, frenos y cierre: sustituye las puertas de aprobación y uso de superpowers
-de esta skill para features delegadas. En foco y turno-noche rigen las reglas habituales.
+de esta skill para features delegadas. En foco rigen las puertas habituales. En turno-noche
+manda esa skill, que permite stories autónomas sin firma cuando no requieren decisiones.
 
 Intent, spec y plan arrancan con `Estado: borrador`. En foco, mostrá cada uno al usuario y pedí aprobación
 explícita antes de marcarlo `Estado: aceptado` y pasar de etapa: intent aceptado antes del spec,
