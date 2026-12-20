@@ -18,11 +18,16 @@ intent/
 └── archivo/       features terminadas, cada una en <slug>/
 ```
 
-Intent, spec y plan arrancan con `Estado: borrador`. Mostrá cada uno al usuario y pedí aprobación
+Antes de cada etapa, consultá `python3 <ruta absoluta de supervisar/scripts/nivel>` si la skill
+supervisar está instalada. En segundo plano, usá su `assets/segundo-plano.md` para la tanda,
+firmas, decisiones, frenos y cierre: sustituye las puertas de aprobación y uso de superpowers
+de esta skill para features delegadas. En foco y turno-noche rigen las reglas habituales.
+
+Intent, spec y plan arrancan con `Estado: borrador`. En foco, mostrá cada uno al usuario y pedí aprobación
 explícita antes de marcarlo `Estado: aceptado` y pasar de etapa: intent aceptado antes del spec,
 spec aceptado antes del plan y plan aceptado antes de implementar. El silencio no es aprobación.
 
-Cuando corran brainstorming o writing-plans de superpowers, mandan sus formatos y puertas de
+En foco, cuando corran brainstorming o writing-plans de superpowers, mandan sus formatos y puertas de
 aprobación. Esta skill solo agrega la trazabilidad al intent y la ubicación en `intent/` o en
 `intent/<slug>/`; no sustituye esos formatos ni sus revisiones. Las plantillas y límites de abajo
 rigen cuando escribís los artefactos sin esas skills.
@@ -32,7 +37,7 @@ rigen cuando escribís los artefactos sin esas skills.
 1. Escribilo a partir de lo que el usuario ya dijo, con sus palabras. Preguntá solo lo que falte
    para completar Problema, Resultado esperado y Fuera de alcance; no hagas un interrogatorio.
 2. Lo que no se pudo responder va a "Preguntas abiertas"; no lo inventes.
-3. Usá como máximo 400 palabras. Mostráselo y pedí confirmación; solo entonces `Estado: aceptado`.
+3. Usá como máximo 400 palabras. Mostráselo y pedí confirmación; en foco, solo entonces `Estado: aceptado`; en segundo plano, mediante firma intent.
 
 ```markdown
 # Intención: <nombre>
@@ -70,7 +75,7 @@ Cada REQ debe citar de dónde sale en el intent; si no sale de ahí, no lo inclu
 corresponde enmendar el intent. Cada capacidad lleva al menos un escenario GIVEN/WHEN/THEN.
 Cada REQ lleva al menos un criterio de aceptación observable; un escenario puede cubrir varios REQ
 si su THEN permite comprobar cada uno.
-Si viene de brainstorming, guardá su spec acá, respetando su formato y puertas de aprobación,
+En foco, si viene de brainstorming, guardá su spec acá, respetando su formato y puertas de aprobación,
 y agregá la trazabilidad de cada REQ al intent y su criterio de aceptación.
 
 ```markdown
@@ -101,7 +106,7 @@ archivos existentes. Conservá archivos, orden de trabajo, riesgos y prueba.
 La tabla "Tests a escribir" vincula cada test con los REQ que cubre: todo REQ MUST necesita al
 menos un test. `Señal para volver atrás:` se fija antes de entregar, y todo lo de `Antes de la prueba final:` tiene que poder
 comprobarse en el commit; lo que cambia la máquina va en `Después del merge:`.
-Si writing-plans produce el plan, manda su formato, incluidos los detalles que
+En foco, si writing-plans produce el plan, manda su formato, incluidos los detalles que
 pida, y se guarda acá; el plan igual debe llevar la trazabilidad REQ → test y la aprobación
 explícita del usuario antes de implementar.
 
@@ -157,8 +162,8 @@ archivada. Si no está claro qué feature aplica, preguntá.
 ## Cerrar y reabrir una feature
 
 Todo lo que está en `intent/` fuera de `intent/archivo/` es el backlog, incluidos los borradores.
-Un artefacto preparado por otro agente también queda en `Estado: borrador` hasta que el usuario
-lo apruebe. `archivo` es un nombre reservado: si una feature nueva se llamaría así, elegí otro
+Un artefacto preparado por otro agente queda en `Estado: borrador` hasta la aprobación que
+corresponda al nivel. `archivo` es un nombre reservado: si una feature nueva se llamaría así, elegí otro
 slug y decilo.
 
 - Si al terminar la implementación `plan.md` no refleja lo construido, actualizalo antes de la
