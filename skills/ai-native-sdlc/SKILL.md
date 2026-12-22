@@ -60,7 +60,7 @@ Autor: <nombre> · Estado: borrador · Fecha: <AAAA-MM-DD>
 <lo que este proyecto NO es ni va a hacer>
 
 ## Preguntas abiertas
-<lo que todavía no se sabe; marcá lo que hay que responder antes del spec>
+<lo que todavía no se sabe; marcá lo que hay que responder antes del spec; si no hay, solo `Ninguna.`>
 
 ## Cambios
 <AAAA-MM-DD: qué cambió y por qué, con aprobación explícita del usuario>
