@@ -189,7 +189,7 @@ slug y decilo.
   ni conversación en el prompt; si no podés lanzarlo, hacela vos y decilo.
 - **Qué revisa:** primero, contra el intent y observando lo construido (no solo tests), cada
   punto del Resultado esperado, cada Restricción, cada enmienda de `## Cambios` si hay, que no
-  haya entrado nada de Fuera de alcance y que no queden preguntas abiertas; y ejercita el flujo
+  haya entrado nada de Fuera de alcance y que cada pregunta abierta esté respondida o en Concerns; y ejercita el flujo
   de punta a punta (comando, script o caso de uso) comparando lo que pasa con lo esperado. Al
   final, que intent, spec y plan estén en `Estado: aceptado`, el plan hecho y nada sin commitear.
 - **Formato:** texto sin REQ ni test propio, una línea por punto, incluidos finalización y flujo:
