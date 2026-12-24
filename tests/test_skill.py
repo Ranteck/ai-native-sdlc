@@ -33,7 +33,15 @@ class SkillTest(unittest.TestCase):
     def test_skill_nombra_deuda_y_causa(self):
         self.assertIn("scripts/deuda", SKILL)
         self.assertIn("deuda · <tipo> · impacto <n> · riesgo <n> · esfuerzo <n> · <ítem>", SKILL)
-        self.assertIn("causa: <qué la produjo> · cambio: <qué cambiamos para que no se repita>", SKILL)
+        self.assertIn("causa: <qué la produjo> · capa: <control|test|regla|ninguna|pendiente> · "
+                      "cambio: <qué cambiamos para que no se repita>", SKILL)
+        self.assertNotIn("causa: <qué la produjo> · cambio:", SKILL)
+
+    def test_revision_de_cierre_nombra_las_causas_que_no_cumplen(self):
+        que_revisa = SKILL.split("- **Qué revisa:**", 1)[1].split("- **Formato:**", 1)[0]
+        texto = " ".join(que_revisa.split())
+        self.assertIn("cuya línea de causa falte o no cumpla «Causa»", texto)
+        self.assertIn("`causa: falta en «<falla>»: <qué falta>`: no frena el cierre", texto)
 
 
 if __name__ == "__main__":

@@ -192,6 +192,8 @@ slug y decilo.
   haya entrado nada de Fuera de alcance y que cada pregunta abierta esté respondida o en Concerns; y ejercita el flujo
   de punta a punta (comando, script o caso de uso) comparando lo que pasa con lo esperado. Al
   final, que intent, spec y plan estén en `Estado: aceptado`, el plan hecho y nada sin commitear.
+  Por cada falla de `avance.md` cuya línea de causa falte o no cumpla «Causa», agregá
+  `causa: falta en «<falla>»: <qué falta>`: no frena el cierre, y quien guarda `avance.md` la completa.
 - **Formato:** texto sin REQ ni test propio, una línea por punto, incluidos finalización y flujo:
   `sección · "cita" → cumple | no cumple | no verificable · evidencia`. La evidencia es concreta
   (archivo:línea, o comando y salida observada); lo que no se pudo comprobar en lo construido va
@@ -205,9 +207,22 @@ slug y decilo.
   --origen intent/<slug>/`. Un ítem se vuelve intent solo si el usuario lo elige; entonces
   `python3 <carpeta de esta skill>/scripts/deuda vincular --archivo intent/deuda.md --item "<ítem>"
   --intent intent/<slug>/intent.md`.
-- **Causa:** debajo de cada falla anotada en `avance.md` va
-  `causa: <qué la produjo> · cambio: <qué cambiamos para que no se repita>`; si la causa pide
-  trabajo, también va a la deuda.
+- **Causa:** debajo de cada falla anotada en `avance.md` va, en un solo renglón que empieza con `causa:`, sin viñeta,
+  `causa: <qué la produjo> · capa: <control|test|regla|ninguna|pendiente> · cambio: <qué cambiamos para que no se repita>`;
+  si la causa pide trabajo, también va a la deuda.
+  - **Capa:** lo más fuerte que podía atrapar la falla: `control` (bloquea o avisa solo), `test`,
+    `regla` (obligación escrita que un agente lee) o `ninguna`, con su motivo. El cambio va ahí; si
+    va a una más débil, decí por qué.
+  - **Causa confirmada:** una reproducción falla antes del arreglo y pasa después; sin test posible,
+    citá la evidencia que la muestra. Si falta, no propongas control, test ni regla:
+    `causa: sin confirmar, <hipótesis> · capa: pendiente · cambio: <cómo confirmarla>`.
+  - **Control o test:** entra con la primera falla. El cambio nombra la corrida que falla antes y
+    pasa después, y los casos sanos que no marca.
+  - **Regla nueva:** solo si ningún control ni test puede atrapar la causa y esa misma causa, confirmada,
+    aparece en dos tareas distintas, sin commit culpable ni PR en común (un síntoma parecido no
+    alcanza), o en una sola si es crítica (pierde datos, toca dinero o seguridad, o deja `main`
+    inutilizable), y lo aclara. Dice cuándo aplica y cubre solo esos casos; el cambio los cita y
+    agrega «sin contrastar». Corregir un texto ambiguo no es una regla nueva.
 - **Después:** si todo cumple, archivá la feature y avisá con la revisión. Para el intent raíz,
   mostrá la revisión al avisar que terminaste. Si algo `no cumple` o es `no verificable`,
   mostralo y proponé arreglo o enmienda. Archivá la feature cuando se resuelva o el usuario
