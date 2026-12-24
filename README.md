@@ -121,7 +121,7 @@ Son tres piezas, cada una con un trabajo distinto:
 | --- | --- | --- |
 | `AI-NATIVE-SDLC.md` de [Ranteck/house-rules](https://github.com/Ranteck/house-rules) | La regla: intent primero, cadena `intent → spec → plan` en `intent/` con tu aprobación en cada etapa, frenar ante el desvío. | Se importa desde `CLAUDE.md` (`@AI-NATIVE-SDLC.md`), así está en contexto en toda sesión. Una skill solo se carga cuando el modelo decide que aplica. |
 | [`skills/ai-native-sdlc/`](skills/ai-native-sdlc/SKILL.md) | Las plantillas de `intent.md`, `spec.md` y `plan.md`, sus límites de extensión y la guarda contra el desvío. | Se carga solo cuando Claude escribe un artefacto o evalúa un posible desvío, así no ocupa contexto todo el tiempo. |
-| [`load-intent.sh`](skills/ai-native-sdlc/scripts/load-intent.sh) | Hook `SessionStart` que inyecta `intent/intent.md` del proyecto al iniciar, retomar, `/clear` y compactar. | Tras compactar, Claude trabaja con un resumen y es cuando más se pierde la idea original. Sin intent raíz, no hace nada. |
+| [`load-intent.sh`](skills/ai-native-sdlc/scripts/load-intent.sh) | Hook `SessionStart` que inyecta `intent/intent.md` del proyecto al iniciar, retomar, `/clear` y compactar. | Tras compactar, Claude trabaja con un resumen y es cuando más se pierde la idea original. Sin intent raíz, no hace nada, salvo al compactar: entonces antepone un recordatorio de que el resumen automático no aprueba nada. |
 
 El freno al desvío es una regla que Claude sigue, no un bloqueo: ningún hook impide editar
 archivos.
