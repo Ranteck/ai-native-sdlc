@@ -211,18 +211,21 @@ slug y decilo.
   `causa: <qué la produjo> · capa: <control|test|regla|ninguna|pendiente> · cambio: <qué cambiamos para que no se repita>`;
   si la causa pide trabajo, también va a la deuda.
   - **Capa:** lo más fuerte que podía atrapar la falla: `control` (bloquea o avisa solo), `test`,
-    `regla` (obligación escrita que un agente lee) o `ninguna`, con su motivo. El cambio va ahí; si
-    va a una más débil, decí por qué.
+    `regla` (obligación escrita que un agente lee) o `ninguna`, con su motivo. Es la que debió
+    atraparla, no la del arreglo: el cambio va ahí y, si va a una más débil o no hay, la capa queda igual
+    y decís por qué.
   - **Causa confirmada:** una reproducción falla antes del arreglo y pasa después; sin test posible,
     citá la evidencia que la muestra. Si falta, no propongas control, test ni regla:
     `causa: sin confirmar, <hipótesis> · capa: pendiente · cambio: <cómo confirmarla>`.
   - **Control o test:** entra con la primera falla. El cambio nombra la corrida que falla antes y
     pasa después, y los casos sanos que no marca.
-  - **Regla nueva:** solo si ningún control ni test puede atrapar la causa y esa misma causa, confirmada,
-    aparece en dos tareas distintas, sin commit culpable ni PR en común (un síntoma parecido no
-    alcanza), o en una sola si es crítica (pierde datos, toca dinero o seguridad, o deja `main`
-    inutilizable), y lo aclara. Dice cuándo aplica y cubre solo esos casos; el cambio los cita y
-    agrega «sin contrastar». Corregir un texto ambiguo no es una regla nueva.
+  - **Regla nueva por iniciativa propia:** solo si ningún control ni test puede atrapar la causa y esa
+    misma causa, confirmada, aparece en dos tareas distintas, sin commit culpable ni PR en común (un
+    síntoma parecido no alcanza), o en una sola si es crítica (pierde datos, toca dinero o seguridad, o
+    deja `main` inutilizable), y lo aclara. Buscala antes en los otros `avance.md`, también en
+    `intent/archivo/`; si es el primer caso y no es crítica, va `capa: regla · cambio: sin regla, primer caso`.
+    La regla dice cuándo aplica y cubre solo esos casos; el cambio los cita y agrega «sin contrastar».
+    Corregir un texto ambiguo no es una regla nueva.
 - **Después:** si todo cumple, archivá la feature y avisá con la revisión. Para el intent raíz,
   mostrá la revisión al avisar que terminaste. Si algo `no cumple` o es `no verificable`,
   mostralo y proponé arreglo o enmienda. Archivá la feature cuando se resuelva o el usuario
