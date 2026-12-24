@@ -261,7 +261,7 @@ printf 'Estado: aceptado\n' > "$work/e6/intent/archivo/b/intent.md"
 printf 'Estado: aceptado\n' > "$work/e6/intent/archivo/intent.md"
 ln -s archivo/b "$work/e6/intent/alias-b"
 ln -s archivo "$work/e6/intent/alias-archivo"
-if out=$(CLAUDE_PROJECT_DIR="$work/e6" sh "$hook") &&
+if out=$(CLAUDE_PROJECT_DIR="$work/e6" sh "$hook" </dev/null) &&
   printf '%s\n' "$out" | grep -qx 'intent/a/intent.md' &&
   ! printf '%s\n' "$out" | grep -Eq 'intent/(archivo|alias-b|alias-archivo)'; then
   report 'E6 el hook lista borradores y omite archivo' ok
